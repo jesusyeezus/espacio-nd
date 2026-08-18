@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-font="normal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espacio ND — tu ritmo, tu espacio</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#171B29">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Espacio ND">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+  --font-display:'Fraunces', serif;
+  --font-body:'Atkinson Hyperlegible', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+  --shadow-soft: 0 8px 24px -12px rgba(0,0,0,0.35);
+  --accent-calm:#7FBFA0;      /* regulación / sensorial */
+  --accent-calm-soft:rgba(127,191,160,0.16);
+  --accent-focus:#E0A85C;     /* TDAH / enfoque / hiperfoco */
+  --accent-focus-soft:rgba(224,168,92,0.16);
+  --accent-emotion:#A895C9;   /* espacio emocional */
+  --accent-emotion-soft:rgba(168,149,201,0.16);
+  --accent-rose:#C9829A;      /* RSD / vergüenza / alerta suave */
+  --accent-rose-soft:rgba(201,130,154,0.16);
+  --accent-blue:#7C9CC4;      /* tareas */
+  --accent-blue-soft:rgba(124,156,196,0.16);
+}
+html[data-theme="dark"]{
+  --bg:#171B29; --bg-soft:#1D2233; --surface:#242A3E; --surface-2:#2C3350;
+  --border:#3A4162; --border-soft:#2C3350;
+  --text:#EDEAE3; --text-muted:#A6ADC4; --text-faint:#6F7691;
+  --overlay:rgba(10,12,20,0.62);
+}
+html[data-theme="light"]{
+  --bg:#F4F1EA; --bg-soft:#FFFFFF; --surface:#FFFFFF; --surface-2:#F8F5EE;
+  --border:#E3DED2; --border-soft:#EDE8DC;
+  --text:#2A2823; --text-muted:#655F52; --text-faint:#948C7A;
+  --overlay:rgba(40,35,25,0.4);
+  --accent-calm:#3F8F6C; --accent-focus:#B9791F; --accent-emotion:#7A5FA0; --accent-rose:#A94D63; --accent-blue:#4A6FA0;
+  --accent-calm-soft:rgba(63,143,108,0.12); --accent-focus-soft:rgba(185,121,31,0.12);
+  --accent-emotion-soft:rgba(122,95,160,0.12); --accent-rose-soft:rgba(169,77,99,0.12); --accent-blue-soft:rgba(74,111,160,0.12);
+}
+html[data-font="grande"]{ font-size:19px; }
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body);
+  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:600; margin:0; letter-spacing:-0.01em;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+input,select,textarea{font-family:inherit; font-size:1em; color:var(--text);}
+::selection{background:var(--accent-calm-soft);}
+:focus-visible{outline:2px solid var(--accent-focus); outline-offset:2px; border-radius:4px;}
+
+/* reduce motion */
+html[data-motion="reduced"] *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+
+/* ============ LAYOUT ============ */
+#app{max-width:920px; margin:0 auto; padding:0 18px 100px;}
+.topbar{
+  position:sticky; top:0; z-index:30; background:var(--bg); padding-top:18px; padding-bottom:10px;
+}
+.brand{display:flex; align-items:center; gap:12px; padding:2px 2px 14px;}
+.brand-mark{width:40px;height:40px;flex-shrink:0;}
+.brand h1{font-size:1.35rem;}
+.brand span{display:block; color:var(--text-faint); font-size:0.8rem; margin-top:1px;}
+
+.tabbar{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  display:flex; align-items:center; gap:7px; white-space:nowrap;
+  background:transparent; border:1px solid var(--border); color:var(--text-muted);
+  padding:9px 15px; border-radius:999px; font-size:0.87rem; font-weight:700; transition:all .18s ease;
+}
+.tab-btn svg{width:16px;height:16px; stroke:currentColor; flex-shrink:0;}
+.tab-btn.active{background:var(--surface-2); color:var(--text); border-color:var(--border);}
+.tab-btn:hover{color:var(--text);}
+
+.panel{display:none;}
+.panel.active{display:block; animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.card{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-lg);
+  padding:20px; margin-bottom:14px;
+}
+.card-sm{padding:14px 16px; border-radius:var(--radius-md);}
+.section-title{font-size:1.05rem; margin-bottom:2px;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--text-faint); font-weight:600; margin-bottom:6px; display:block;
+}
+.muted{color:var(--text-muted);}
+.faint{color:var(--text-faint); font-size:0.85rem;}
+
+/* buttons */
+.btn{
+  border-radius:999px; padding:11px 20px; font-weight:700; font-size:0.9rem; border:1px solid transparent;
+  display:inline-flex; align-items:center; gap:8px; transition:transform .12s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--accent-calm); color:#12281E;}
+html[data-theme="light"] .btn-primary{color:#FFFFFF;}
+.btn-focus{background:var(--accent-focus); color:#2E1D05;}
+html[data-theme="light"] .btn-focus{color:#FFFFFF;}
+.btn-emotion{background:var(--accent-emotion); color:#241A34;}
+html[data-theme="light"] .btn-emotion{color:#FFFFFF;}
+.btn-ghost{background:transparent; border-color:var(--border); color:var(--text);}
+.btn-ghost:hover{background:var(--surface-2);}
+.btn-sm{padding:7px 14px; font-size:0.8rem;}
+.btn-icon{width:36px; height:36px; padding:0; justify-content:center; border-radius:999px; background:var(--surface-2); border:1px solid var(--border-soft); color:var(--text);}
+.btn:disabled{opacity:0.45; cursor:not-allowed;}
+
+/* form elements */
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;}
+.field input[type=text], .field input[type=date], .field input[type=time], .field input[type=number],
+.field select, .field textarea{
+  width:100%; background:var(--bg-soft); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:10px 12px; color:var(--text);
+}
+.field textarea{resize:vertical; min-height:64px;}
+.field-row{display:flex; gap:10px;}
+.field-row .field{flex:1;}
+.chip-group{display:flex; flex-wrap:wrap; gap:8px;}
+.chip{
+  border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted);
+  padding:8px 14px; border-radius:999px; font-size:0.83rem; font-weight:600; transition:all .15s ease;
+}
+.chip.selected{background:var(--accent-emotion-soft); border-color:var(--accent-emotion); color:var(--text);}
+.chip:hover{border-color:var(--text-faint);}
+
+/* pills */
+.pill{font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap;}
+.pill-alta{background:var(--accent-rose-soft); color:var(--accent-rose);}
+.pill-media{background:var(--accent-focus-soft); color:var(--accent-focus);}
+.pill-baja{background:var(--accent-calm-soft); color:var(--accent-calm);}
+
+/* modal */
+#modal-root{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:16px;}
+#modal-root.open{display:flex;}
+.modal-overlay{position:absolute; inset:0; background:var(--overlay); backdrop-filter:blur(2px);}
+.modal-box{
+  position:relative; background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-lg);
+  padding:22px; max-width:460px; width:100%; max-height:86vh; overflow-y:auto; box-shadow:var(--shadow-soft);
+  animation:popIn .22s ease;
+}
+@keyframes popIn{from{opacity:0; transform:translateY(10px) scale(0.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+.modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.modal-close{background:none; border:none; color:var(--text-faint); font-size:1.3rem; line-height:1; padding:4px;}
+
+/* toast */
+#toast-root{position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; width:min(92vw, 420px);}
+.toast{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:13px 15px;
+  box-shadow:var(--shadow-soft); font-size:0.87rem; display:flex; gap:10px; align-items:flex-start; animation:slideDown .25s ease;
+}
+@keyframes slideDown{from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:translateY(0);}}
+.toast-close{margin-left:auto; background:none; border:none; color:var(--text-faint); font-size:1rem; flex-shrink:0;}
+.toast-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+
+/* breath ring signature element */
+.breath-wrap{display:flex; align-items:center; justify-content:center; position:relative; margin:6px auto;}
+.breath-ring{border-radius:50%; border:1.5px solid var(--accent-calm); opacity:0.55;}
+.breath-ring.r1{animation:breathe 7s ease-in-out infinite;}
+.breath-ring.r2{animation:breathe 7s ease-in-out infinite; animation-delay:-2.3s;}
+@keyframes breathe{0%,100%{transform:scale(0.85); opacity:0.25;} 50%{transform:scale(1.05); opacity:0.6;}}
+
+hr.divider{border:none; border-top:1px solid var(--border-soft); margin:16px 0;}
+
+/* scrollbar tidy */
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+
+@media (max-width:600px){
+  #app{padding:0 12px 100px;}
+  .field-row{flex-direction:column; gap:0;}
+}
+
+/* ===== task views ===== */
+.week-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
+@media (max-width:760px){
+  .week-grid{display:flex; overflow-x:auto; gap:8px; padding-bottom:6px; scroll-snap-type:x proximity;}
+  .week-col{min-width:150px; scroll-snap-align:start;}
+}
+.week-col.is-today{border-color:var(--accent-focus);}
+.week-task{display:flex; gap:7px; align-items:flex-start; margin-bottom:7px; cursor:pointer;}
+.week-dot{width:15px; height:15px; border-radius:5px; border:1.5px solid var(--border); flex-shrink:0; margin-top:2px; cursor:pointer; background:transparent;}
+.week-dot.done{background:var(--accent-calm); border-color:var(--accent-calm);}
+
+.month-grid-head{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:0.7rem; color:var(--text-faint); margin-bottom:7px; font-weight:700;}
+.month-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
+.month-cell{aspect-ratio:1; border-radius:11px; border:1px solid var(--border-soft); background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:7px 2px 5px; gap:4px; color:var(--text);}
+.month-cell.outside{opacity:0.32;}
+.month-cell.is-today{border-color:var(--accent-focus); border-width:1.6px;}
+.month-cell:hover{border-color:var(--text-faint);}
+.mnum{font-family:var(--font-mono); font-size:0.82rem;}
+.mdots{display:flex; gap:2px; flex-wrap:wrap; justify-content:center; max-width:34px;}
+.mdot{width:5px; height:5px; border-radius:50%;}
+.mdot-alta{background:var(--accent-rose);} .mdot-media{background:var(--accent-focus);} .mdot-baja{background:var(--accent-calm);}
+.mmore{font-size:0.52rem; color:var(--text-faint);}
+
+.year-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px;}
+.year-cell{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-md); padding:15px; text-align:left; display:flex; flex-direction:column; gap:2px; color:var(--text);}
+.year-cell:hover{border-color:var(--text-faint);}
+.year-cell.is-today{border-color:var(--accent-focus);}
+
+/* ===== focus timer ===== */
+.timer-display{font-family:var(--font-mono); font-size:3.1rem; font-weight:600; letter-spacing:0.01em;}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:5px; background:var(--border); border-radius:4px; outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:var(--accent-focus); cursor:pointer; border:2.5px solid var(--bg);}
+input[type=range]::-moz-range-thumb{width:17px; height:17px; border-radius:50%; background:var(--accent-focus); cursor:pointer; border:2.5px solid var(--bg); border-style:solid;}
+.breath-guide-ring{width:150px; height:150px; border-radius:50%; border:2px solid var(--accent-calm); display:flex; align-items:center; justify-content:center; transition:transform 1s linear; margin:0 auto; text-align:center;}
+
+/* ===== regulation technique cards ===== */
+.tech-head{display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:none; text-align:left; padding:0; color:var(--text); gap:12px;}
+.tech-chevron{flex-shrink:0; color:var(--text-faint); transition:transform .2s ease; font-size:1.1rem;}
+.tech-body{display:none; margin-top:0; overflow:hidden;}
+.tech-body.open{display:block; margin-top:15px; animation:fadeIn .25s ease;}
+.tech-steps{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:9px;}
+.tech-steps li{font-size:0.9rem; color:var(--text-muted); line-height:1.5;}
+.tech-card.tech-highlight{animation:techPulse 1.1s ease 2;}
+@keyframes techPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-emotion-soft);} 50%{box-shadow:0 0 0 9px var(--accent-emotion-soft);}}
+
+/* ===== grounding ===== */
+.ground-dot{width:27px; height:27px; border-radius:50%; border:1.6px solid var(--border); background:var(--bg-soft); transition:all .15s ease;}
+.ground-dot.filled{background:var(--accent-calm); border-color:var(--accent-calm);}
+
+/* ===== rewards ===== */
+.coin-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:10px;}
+.coin-card{background:var(--bg-soft); border:1px solid var(--border-soft); border-radius:var(--radius-md); padding:14px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center;}
+.medal-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px;}
+.medal-earned{background:var(--bg-soft); border:1px solid var(--border-soft); border-radius:var(--radius-md); padding:14px 8px; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;}
+.medal-card{margin-bottom:10px;}
+.medal-card.earned{opacity:0.72;}
+.cost-chip{font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--bg-soft); border:1px solid var(--border); color:var(--text-muted);}
+.cost-chip.ok{border-color:var(--accent-calm); color:var(--accent-calm);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="var(--accent-calm)" stroke-width="1.4" opacity="0.5"/><circle cx="20" cy="20" r="12" stroke="var(--accent-focus)" stroke-width="1.4" opacity="0.6"/><circle cx="20" cy="20" r="5.5" fill="var(--accent-emotion)" opacity="0.85"/></svg>
+      <div>
+        <h1>Espacio ND</h1>
+        <span>un lugar a tu ritmo, no al de nadie más</span>
+      </div>
+    </div>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+
+  <main id="main">
+    <section class="panel" id="view-inicio"></section>
+    <section class="panel" id="view-tareas"></section>
+    <section class="panel" id="view-enfoque"></section>
+    <section class="panel" id="view-emocional"></section>
+    <section class="panel" id="view-regulacion"></section>
+    <section class="panel" id="view-recompensas"></section>
+    <section class="panel" id="view-ajustes"></section>
+  </main>
+
+</div>
+
+<div id="modal-root"><div class="modal-overlay" data-close-modal></div><div class="modal-box" id="modal-box"></div></div>
+<div id="toast-root"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   DATA
+   ============================================================ */
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const WEEKDAYS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const WEEKDAYS_LONG = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+// Referencia del perfil autoevaluado del usuario (no es un diagnóstico clínico)
+const PROFILE = [
+  {key:'atencion', label:'Atención / TDAH', pct:null, note:'Una de las dimensiones más marcadas en tu diagrama', color:'var(--accent-focus)'},
+  {key:'social', label:'Social (TEA)', pct:80, note:'Alta identificación', color:'var(--accent-blue)'},
+  {key:'sensorial', label:'Sensorial (PAS)', pct:100, note:'Alta identificación', color:'var(--accent-calm)'},
+  {key:'masking', label:'Masking / Camuflaje', pct:45, note:'Moderada afinidad', color:'var(--accent-rose)'},
+  {key:'procesamiento', label:'Procesamiento cognitivo', pct:50, note:'Moderada afinidad', color:'var(--accent-emotion)'},
+  {key:'rsd', label:'Regulación (RSD)', pct:70, note:'Alta identificación', color:'var(--accent-rose)'},
+];
+
+const EMOTIONS = [
+  {key:'alegria', label:'Alegría', color:'var(--accent-focus)', nuances:['Entusiasmo','Calma feliz','Orgullo','Gratitud']},
+  {key:'calma', label:'Calma', color:'var(--accent-calm)', nuances:['Paz','Contento/a','Regulado/a','Presente']},
+  {key:'tristeza', label:'Tristeza', color:'var(--accent-blue)', nuances:['Desánimo','Nostalgia','Soledad','Decepción']},
+  {key:'enojo', label:'Enojo', color:'var(--accent-rose)', nuances:['Frustración','Irritación','Impaciencia','Rabia']},
+  {key:'miedo', label:'Miedo / Ansiedad', color:'var(--accent-emotion)', nuances:['Ansiedad','Inseguridad','Preocupación','Alerta']},
+  {key:'rechazo', label:'Vergüenza / Rechazo', color:'var(--accent-rose)', nuances:['Vergüenza','Culpa','Sensación de rechazo','Autocrítica']},
+  {key:'sobrecarga', label:'Sobrecarga sensorial', color:'var(--accent-calm)', nuances:['Saturación','Necesito silencio','Demasiados estímulos','Agotamiento']},
+  {key:'confusion', label:'Niebla mental', color:'var(--text-faint)', nuances:['Dispersión','Bloqueo','Indecisión','Desconexión']},
+];
+const BODY_TAGS = ['Cabeza','Pecho','Garganta','Estómago','Manos / brazos','Piernas','Tensión general','Sin sensación clara'];
+
+// sugerencia de técnica(s) de regulación por emoción
+const EMOTION_SUGGESTIONS = {
+  alegria:['transiciones'], calma:['respiracion-caja'],
+  tristeza:['autocompasion','movimiento-breve'], enojo:['movimiento-breve','antes-de-reaccionar'],
+  miedo:['respiracion-478','grounding-54321'], rechazo:['reencuadre-rsd','autocompasion'],
+  sobrecarga:['pausa-sensorial','ruido-blanco'], confusion:['grounding-54321','dividir-tareas'],
+};
+
+const TECHNIQUES = [
+  {cat:'Sensorial', catNote:'Tu perfil muestra alta sensibilidad sensorial — estas herramientas bajan el volumen del entorno.', items:[
+    {id:'pausa-sensorial', title:'Pausa sensorial', desc:'Un descanso corto para bajar el nivel de estímulo.', steps:['Busca un lugar con menos luz y ruido, aunque sea 5 minutos.','Quítate algo que te esté molestando (etiqueta, zapatos, lentes).','Si puedes, ponte algo cómodo o una textura que te calme.','Respira sin prisa. No tienes que "aprovechar" esta pausa para nada más.']},
+    {id:'ruido-blanco', title:'Sonido de fondo regulador', desc:'Ruido blanco o marrón para tapar estímulos auditivos molestos.', link:{tab:'enfoque', label:'Abrir generador de sonido en Enfoque'}},
+    {id:'kit-sensorial', title:'Kit sensorial de emergencia', desc:'Ten a mano objetos que sabes que te regulan.', steps:['Tapones o audífonos con cancelación de ruido.','Gafas de sol para luz intensa.','Algo con una textura que te guste tocar.','Un snack o bebida conocida (lo predecible ayuda).','Una prenda de repuesto cómoda.']},
+  ]},
+  {cat:'Respiración y calma corporal', catNote:'Técnicas cortas para bajar la activación del sistema nervioso.', items:[
+    {id:'respiracion-caja', title:'Respiración cuadrada', desc:'Inhala, sostén, exhala, sostén — en partes iguales.', guided:'breathing', pattern:{inhale:4,hold1:4,exhale:4,hold2:4}},
+    {id:'respiracion-478', title:'Respiración 4-7-8', desc:'Una exhalación larga ayuda a soltar tensión rápido.', guided:'breathing', pattern:{inhale:4,hold1:7,exhale:8,hold2:0}},
+    {id:'grounding-54321', title:'Anclaje 5-4-3-2-1', desc:'Vuelve al presente a través de los sentidos.', guided:'grounding'},
+  ]},
+  {cat:'Movimiento y cuerpo', catNote:'El cuerpo también regula al sistema nervioso, no solo la mente.', items:[
+    {id:'stimming', title:'Estimulación positiva (stimming)', desc:'Moverte de forma repetitiva es una herramienta válida, no algo que esconder.', steps:['Mecerte, aletear las manos, dar vueltas a un objeto: si te regula, es válido.','Si estás en un espacio donde te sientes juzgado/a, recuerda: no tienes que justificarlo.','Busca versiones discretas si lo necesitas (anillo giratorio, apretar algo, morder algo texturizado) sin dejar de darte el permiso de hacerlo.']},
+    {id:'movimiento-breve', title:'Movimiento de 2 minutos', desc:'Un cambio físico corto puede resetear el estado de ánimo.', steps:['Sacude las manos y los brazos con fuerza 20 segundos.','Camina rápido o sube y baja escaleras un minuto.','Estírate hacia arriba y hacia los lados.','Nota si algo cambió en tu cuerpo, sin exigirte que "se te pase".']},
+    {id:'cruzado', title:'Movimiento bilateral', desc:'Cruzar la línea media del cuerpo ayuda a organizar el sistema nervioso.', steps:['Toca el codo derecho con la rodilla izquierda, y luego al revés.','Repite 10 veces de cada lado, sin prisa.','Útil antes de una tarea que requiere concentración.']},
+  ]},
+  {cat:'Pensamientos, RSD y autocompasión', catNote:'Tu perfil muestra alta identificación con sensibilidad al rechazo (RSD).', items:[
+    {id:'reencuadre-rsd', title:'Ante la sensación de rechazo', desc:'Cuando una crítica o un silencio se siente enorme.', steps:['Nombra lo que sientes: "esto se siente como rechazo".','Separa el hecho de la interpretación: ¿qué pasó exactamente vs. qué historia le agregué?','Pregúntate si hay otra explicación posible, aunque no la sientas cierta todavía.','Espera antes de responder o actuar si puedes — la intensidad baja con el tiempo.']},
+    {id:'antes-de-reaccionar', title:'Pausa de 90 segundos', desc:'Una emoción intensa, fisiológicamente, pasa su pico en minutos.', steps:['Cuando sientas la oleada, no actúes todavía.','Cuenta o cronometra 90 segundos mientras respiras.','Después decide qué hacer, no antes.']},
+    {id:'autocompasion', title:'Pausa de autocompasión', desc:'Tres pasos para tratarte con la misma amabilidad que a alguien que quieres.', steps:['Reconoce el momento: "esto es difícil ahora mismo".','Recuerda que no eres el único/a al que le pasa esto.','Ofrécete una frase amable, la que le dirías a un amigo/a en tu lugar.']},
+  ]},
+  {cat:'Enfoque, tareas y energía (TDAH)', catNote:'Herramientas pensadas para hiperfoco, arranque de tareas y transiciones.', items:[
+    {id:'dividir-tareas', title:'Dividir tareas grandes', desc:'Una tarea que se siente enorme es más fácil en piezas de 10-15 min.', link:{tab:'tareas', label:'Ir a Tareas para crear subtareas'}},
+    {id:'cuerpo-doble', title:'Cuerpo acompañante (body doubling)', desc:'Trabajar "junto a" alguien más ayuda a sostener el enfoque.', steps:['No necesitas que la otra persona haga lo mismo que tú.','Puede ser en persona, en videollamada, o incluso un video de "estudia conmigo".','La presencia de alguien más reduce la fricción para empezar.']},
+    {id:'regla-2min', title:'Regla de los 2 minutos', desc:'Si algo toma menos de 2 minutos, hazlo ahora en vez de anotarlo.', steps:['Sirve para lo pequeño que se acumula (un mensaje, lavar un plato).','No la uses para tareas grandes disfrazadas de pequeñas — para eso, divide la tarea.']},
+    {id:'transiciones', title:'Rituales de transición', desc:'Salir del hiperfoco o cambiar de tarea es un esfuerzo real, no falta de voluntad.', steps:['Ponte una alarma suave unos minutos antes de necesitar cambiar de actividad.','Ten un gesto fijo de "cierre": guardar, anotar en qué ibas, estirarte.','Date un margen de transición de 5 minutos antes de la siguiente tarea.']},
+  ]},
+  {cat:'Desenmascarar', catNote:'Tu perfil muestra afinidad moderada con el camuflaje social (masking).', items:[
+    {id:'espacio-seguro', title:'Permiso para no camuflar', desc:'Este es un espacio donde no necesitas actuar "normal".', steps:['Aquí no necesitas mantener contacto visual, contener el stimming, ni fingir que entendiste algo.','Notar cuándo estás camuflando (en el cuerpo, en el tono de voz) es el primer paso.','No tienes que dejar de enmascarar en todos lados — elegir dónde y cuándo también es válido.']},
+    {id:'inventario-mascara', title:'¿Cuándo me pongo la máscara?', desc:'Una reflexión corta para identificar patrones propios.', steps:['¿En qué situaciones sientes que actúas un personaje?','¿Con quién puedes bajar la máscara, aunque sea un poco?','¿Qué te costaría (energía, tiempo) mantenerla hoy?']},
+  ]},
+];
+
+/* ---- Sistema de recompensas ---- */
+const REWARD_CATEGORIES = [
+  {key:'Hogar', label:'Hogar', icon:'🏠', color:'var(--accent-calm)'},
+  {key:'Cuerpo', label:'Cuerpo', icon:'💪', color:'var(--accent-rose)'},
+  {key:'Mente', label:'Mente', icon:'🧠', color:'var(--accent-emotion)'},
+  {key:'Trabajo', label:'Trabajo', icon:'💼', color:'var(--accent-blue)'},
+];
+const REWARD_CATEGORY_KEYS = REWARD_CATEGORIES.map(c => c.key);
+const REWARD_CATEGORY_MAP = Object.fromEntries(REWARD_CATEGORIES.map(c => [c.key, c]));
+const CATEGORY_KEYWORDS = {
+  Hogar: ['limpiar','limpieza','lavar','lavado','trastes','platos','cocinar','cocina','barrer','trapear','aspirar','ordenar','orden','casa','hogar','basura','tender','planchar','super','supermercado','compras','mandado','jardín','jardin','plantas','regar','mascota','perro','gato','factura','pagar','recibo','armario','clóset','closet','ropa'],
+  Cuerpo: ['ejercicio','gimnasio','gym','correr','caminar','entrenar','entrenamiento','estirar','estiramiento','yoga','dormir','siesta','dieta','comer','desayunar','almorzar','cenar','agua','hidratar','ducha','bañar','medicina','medicamento','doctor','dentista','vitaminas','deporte','futbol','fútbol','basquet','básquet','nadar','bicicleta','masaje','pesas','cardio','salud'],
+  Mente: ['leer','lectura','libro','estudiar','estudio','curso','aprender','meditar','meditación','meditacion','journaling','diario','escribir','terapia','reflexionar','planear','planificar','arte','dibujar','pintar','música','musica','instrumento','idioma','ajedrez','puzzle','crucigrama','clase','autocuidado'],
+  Trabajo: ['reunión','reunion','junta','email','correo','informe','reporte','entregar','entrega','cliente','jefe','oficina','trabajo','laboral','código','codigo','programar','presentación','presentacion','llamada','zoom','proyecto','deadline','excel','currículum','curriculum','entrevista'],
+};
+function autoCategorize(text){
+  const t = (text||'').toLowerCase();
+  let best = null, bestScore = 0;
+  for(const cat of REWARD_CATEGORY_KEYS){
+    let score = 0;
+    for(const kw of CATEGORY_KEYWORDS[cat]) if(t.includes(kw)) score++;
+    if(score > bestScore){ bestScore = score; best = cat; }
+  }
+  return best || 'Mente';
+}
+const MEDALS = [
+  // ============ MCU ============
+  {id:'mjolnir-digno', tier:'corto', franchise:'MCU', icon:'🔨', title:'Medalla del Martillo Digno', cost:{Cuerpo:5}, desc:'Solo quien es digno puede levantarlo. Hoy, esa persona fuiste tú: 5 tareas de Cuerpo completadas.'},
+  {id:'mcu-chispa-arc-reactor', tier:'corto', franchise:'MCU', icon:'⚡', title:'Chispa del Reactor Arc', cost:{Trabajo:4}, desc:'Encendiste tu propio reactor: 4 tareas de Trabajo sin apagarte a medio camino.'},
+  {id:'mcu-suero-supersoldado', tier:'corto', franchise:'MCU', icon:'💉', title:'Suero del Supersoldado (dosis mínima)', cost:{Cuerpo:4}, desc:'No eres Steve Rogers todavía, pero ya entrenas como si lo fueras.'},
+  {id:'mcu-sentido-aracnido', tier:'corto', franchise:'MCU', icon:'🕸️', title:'Sentido Arácnido Activado', cost:{Mente:4}, desc:'Detectaste el peligro (o la procrastinación) antes de que llegara: 4 tareas de Mente.'},
+  {id:'mcu-gema-alma', tier:'medio', franchise:'MCU', icon:'💎', title:'Gema del Alma Encontrada', cost:{Mente:6, Trabajo:6}, desc:'Sacrificaste algo de tiempo libre a cambio de avanzar de verdad.'},
+  {id:'mcu-portal-kamartaj', tier:'medio', franchise:'MCU', icon:'🌀', title:'Portal de Kamar-Taj', cost:{Hogar:6, Mente:6}, desc:'Abriste un portal entre el caos de tu casa y algo de orden mental.'},
+  {id:'mcu-escudo-vibranium', tier:'medio', franchise:'MCU', icon:'🛡️', title:'Escudo de Vibranium Personal', cost:{Cuerpo:7, Hogar:5}, desc:'Wakanda por siempre — pero hoy, en tu propia casa.'},
+  {id:'mcu-formacion-vengadores', tier:'medio', franchise:'MCU', icon:'🦸', title:'Formación Vengadores', cost:{Trabajo:6, Cuerpo:6}, desc:'Dos frentes cubiertos al mismo tiempo, como en la batalla final.'},
+  {id:'vengadores-reunidos', tier:'largo', franchise:'MCU', icon:'🛡️', title:'Medalla Vengadores Reunidos', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'Las cuatro áreas de tu vida, alineadas al mismo tiempo. Lo que hiciera falta, lo cumpliste.'},
+  {id:'mcu-guantelete-balanceado', tier:'largo', franchise:'MCU', icon:'🧤', title:'Guantelete Balanceado', cost:{Cuerpo:10, Mente:10, Trabajo:10}, desc:'El equilibrio perfecto entre tres áreas de tu vida — sin borrar a nadie del mapa.'},
+
+  // ============ DCU ============
+  {id:'dcu-anillo-voluntad-verde', tier:'corto', franchise:'DCU', icon:'🟢', title:'Anillo de Voluntad Verde', cost:{Mente:5}, desc:'Lo que puedas imaginar, lo puedes lograr: 5 tareas de Mente por pura voluntad.'},
+  {id:'dcu-velocidad-flash', tier:'corto', franchise:'DCU', icon:'⚡', title:'Velocidad de Flash (modo casual)', cost:{Trabajo:4}, desc:'No rompiste la barrera del sonido, pero sí la de la procrastinación.'},
+  {id:'dcu-escamas-atlantis', tier:'corto', franchise:'DCU', icon:'🔱', title:'Escamas de Atlantis', cost:{Cuerpo:5}, desc:'Entrenaste como si gobernaras los siete mares.'},
+  {id:'dcu-fortaleza-soledad', tier:'corto', franchise:'DCU', icon:'☀️', title:'Capa de la Fortaleza de la Soledad', cost:{Hogar:4}, desc:'Tu hogar, tu refugio: 4 tareas completadas ahí.'},
+  {id:'cueva-secreta', tier:'medio', franchise:'DCU', icon:'🦇', title:'Medalla de la Cueva Secreta', cost:{Mente:6, Cuerpo:6}, desc:'Entrenamiento y estrategia en tu propio refugio: 6 tareas de Mente + 6 de Cuerpo.'},
+  {id:'dcu-lazo-verdad-personal', tier:'medio', franchise:'DCU', icon:'🪢', title:'Lazo de la Verdad Personal', cost:{Mente:6, Trabajo:6}, desc:'No pudiste mentirte sobre estos pendientes, y los hiciste de todos modos.'},
+  {id:'dcu-guardia-gotham', tier:'medio', franchise:'DCU', icon:'🌆', title:'Guardia de Gotham', cost:{Hogar:7, Trabajo:5}, desc:'Protegiste tu ciudad — o al menos tu departamento — una noche más.'},
+  {id:'dcu-kryptonita-controlada', tier:'medio', franchise:'DCU', icon:'💚', title:'Kryptonita Controlada', cost:{Cuerpo:6, Mente:6}, desc:'Tu debilidad no te detuvo esta vez.'},
+  {id:'liga-personal', tier:'largo', franchise:'DCU', icon:'⚖️', title:'Medalla Liga de la Justicia Personal', cost:{Mente:9, Trabajo:9, Cuerpo:9}, desc:'No necesitaste una amenaza cósmica, solo constancia en tres frentes distintos.'},
+  {id:'dcu-multiverso-ordenado', tier:'largo', franchise:'DCU', icon:'🌌', title:'Multiverso Ordenado', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'Todas tus realidades — o al menos tus pendientes — alineadas a la vez.'},
+
+  // ============ South Park ============
+  {id:'sp-autoridad-jr', tier:'corto', franchise:'South Park', icon:'🎤', title:'Autoridad Respetada Jr.', cost:{Trabajo:4}, desc:'Nadie cuestionó tu autoridad hoy. Nadie.'},
+  {id:'sp-parada-autobus', tier:'corto', franchise:'South Park', icon:'🚌', title:'Parada de Autobús Puntual', cost:{Hogar:4}, desc:'Llegaste a tiempo a tus propias tareas de casa, como cada mañana.'},
+  {id:'sp-dia-sin-caos', tier:'corto', franchise:'South Park', icon:'❄️', title:'Día Sin Caos en Colorado', cost:{Mente:5}, desc:'Un día entero sin drama mental innecesario: 5 tareas de Mente.'},
+  {id:'sp-chili-victoria', tier:'corto', franchise:'South Park', icon:'🍲', title:'Chili de la Victoria', cost:{Cuerpo:4}, desc:'Te alimentaste bien y te moviste — equilibrio de pueblo de montaña.'},
+  {id:'autoridad-respetada', tier:'medio', franchise:'South Park', icon:'🏔️', title:'Medalla Autoridad Respetada', cost:{Trabajo:5, Mente:5}, desc:'Terminaste lo que empezaste sin necesidad de gritarle a nadie: 5 de Trabajo + 5 de Mente.'},
+  {id:'sp-sotano-ordenado', tier:'medio', franchise:'South Park', icon:'🛋️', title:'Sótano Ordenado', cost:{Hogar:6, Trabajo:6}, desc:'Ni el vecino más quejumbroso encontraría motivo de reclamo.'},
+  {id:'sp-episodio-sin-cortes', tier:'medio', franchise:'South Park', icon:'📺', title:'Episodio Sin Interrupciones', cost:{Mente:6, Cuerpo:6}, desc:'Terminaste algo de principio a fin sin cortes comerciales.'},
+  {id:'sp-guerra-nieve', tier:'medio', franchise:'South Park', icon:'⛄', title:'Guerra de Nieve Ganada', cost:{Cuerpo:7, Hogar:5}, desc:'Sobreviviste al invierno de pendientes atrasados.'},
+  {id:'sp-temporada-completa', tier:'largo', franchise:'South Park', icon:'📼', title:'Temporada Completa', cost:{Hogar:7, Cuerpo:7, Mente:7, Trabajo:7}, desc:'Como ver una temporada entera sin saltarte ni un episodio: constancia total.'},
+  {id:'sp-ciudadano-ejemplar', tier:'largo', franchise:'South Park', icon:'🏅', title:'Ciudadano Ejemplar', cost:{Mente:9, Trabajo:9, Hogar:9}, desc:'Ni el pueblo más caótico del mundo pudo contigo.'},
+
+  // ============ Literatura ============
+  {id:'lit-molino-viento', tier:'corto', franchise:'Literatura', icon:'🌀', title:'Molino de Viento Vencido', cost:{Trabajo:4}, desc:'Peleaste contra tus propios molinos de viento (pendientes) y ganaste.'},
+  {id:'lit-pagina-10', tier:'corto', franchise:'Literatura', icon:'📖', title:'Página Diez de Cien Años', cost:{Mente:3}, desc:'Empezaste algo largo. Con eso basta por hoy.'},
+  {id:'lit-conejo-blanco', tier:'corto', franchise:'Literatura', icon:'🐇', title:'Conejo Blanco Alcanzado', cost:{Trabajo:4}, desc:'Llegaste a tiempo, sin caer por la madriguera de la distracción.'},
+  {id:'lit-ballena-blanca', tier:'corto', franchise:'Literatura', icon:'🐋', title:'Ballena Blanca Avistada', cost:{Cuerpo:5}, desc:'No la cazaste obsesivamente, solo la viste pasar y seguiste tu rumbo.'},
+  {id:'mil-tareas', tier:'medio', franchise:'Literatura', icon:'📖', title:'Medalla de las Mil y Una Tareas', cost:{Mente:5, Hogar:5}, desc:'Una historia distinta cada noche — o al menos, una tarea distinta cada día.'},
+  {id:'lit-odisea-regreso', tier:'medio', franchise:'Literatura', icon:'🧭', title:'Odisea de Regreso a Casa', cost:{Hogar:6, Cuerpo:6}, desc:'Diez años tardó Ulises. Tú, bastante menos.'},
+  {id:'lit-diario-naufrago', tier:'medio', franchise:'Literatura', icon:'📜', title:'Diario de un Náufrago Organizado', cost:{Mente:6, Trabajo:6}, desc:'Encontraste estructura en medio del caos, como buen cronista.'},
+  {id:'lit-castillo-kafka', tier:'medio', franchise:'Literatura', icon:'🏰', title:'El Castillo Resuelto', cost:{Trabajo:7, Mente:5}, desc:'El trámite que parecía imposible, esta vez sí tuvo salida.'},
+  {id:'lit-biblioteca-babel', tier:'largo', franchise:'Literatura', icon:'📚', title:'Biblioteca de Babel Ordenada', cost:{Hogar:8, Mente:10, Trabajo:8}, desc:'Encontraste sentido en el infinito de tareas pendientes.'},
+  {id:'lit-cien-anos-constancia', tier:'largo', franchise:'Literatura', icon:'🕰️', title:'Cien Años de Constancia', cost:{Hogar:7, Cuerpo:7, Mente:7, Trabajo:7}, desc:'Generaciones enteras de tareas, resueltas con la misma dedicación.'},
+
+  // ============ El Señor de los Anillos ============
+  {id:'lotr-segunda-comida', tier:'corto', franchise:'LOTR', icon:'🍞', title:'Segunda Comida Ganada', cost:{Cuerpo:3}, desc:'Como buen hobbit, te ganaste el segundo desayuno con esfuerzo real.'},
+  {id:'lotr-flecha-elfica', tier:'corto', franchise:'LOTR', icon:'🏹', title:'Flecha Élfica Certera', cost:{Trabajo:4}, desc:'Diste en el blanco a la primera, sin desperdiciar tiempo.'},
+  {id:'lotr-aroma-comarca', tier:'corto', franchise:'LOTR', icon:'🌿', title:'Aroma de la Comarca en Casa', cost:{Hogar:4}, desc:'Tu hogar, tranquilo como la Comarca, un día más.'},
+  {id:'lotr-runas-moria', tier:'corto', franchise:'LOTR', icon:'🗿', title:'Runas de Moria Descifradas', cost:{Mente:5}, desc:'Encontraste la puerta que parecía no tener entrada.'},
+  {id:'anillo-resistido', tier:'medio', franchise:'LOTR', icon:'💍', title:'Medalla del Anillo Resistido', cost:{Hogar:6, Mente:6}, desc:'No te lo pusiste ni una sola vez esta semana. Hasta Frodo estaría orgulloso.'},
+  {id:'lotr-compania-reunida', tier:'medio', franchise:'LOTR', icon:'⚔️', title:'Compañía del Anillo Reunida', cost:{Trabajo:6, Cuerpo:6}, desc:'Nueve pendientes, un solo propósito: cumplirlos todos.'},
+  {id:'lotr-bosque-fangorn', tier:'medio', franchise:'LOTR', icon:'🌳', title:'Bosque de Fangorn Cruzado', cost:{Hogar:5, Cuerpo:7}, desc:'Lento pero imparable, como los Ents.'},
+  {id:'lotr-luz-earendil', tier:'medio', franchise:'LOTR', icon:'✨', title:'Luz de Eärendil en la Oscuridad', cost:{Mente:7, Trabajo:5}, desc:'Cuando todo lo demás falla, esta luz sigue brillando.'},
+  {id:'viaje-mordor', tier:'largo', franchise:'LOTR', icon:'🌋', title:'Medalla del Viaje a Mordor', cost:{Cuerpo:10, Mente:10, Hogar:10}, desc:'Un trayecto largo y sostenido, sin ningún anillo que te lo hiciera más fácil.'},
+  {id:'lotr-coronacion-gondor', tier:'largo', franchise:'LOTR', icon:'👑', title:'Coronación del Rey de Gondor', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'El camino fue largo, pero tu reino finalmente está en orden.'},
+
+  // ============ Harry Potter ============
+  {id:'mapa-merodeador', tier:'corto', franchise:'Harry Potter', icon:'🗺️', title:'El Mapa del Merodeador Mental', cost:{Mente:4}, desc:'Revelaste tu propio mapa: 4 tareas de Mente completadas. Travesura realizada.'},
+  {id:'hp-carta-hogwarts', tier:'corto', franchise:'Harry Potter', icon:'🦉', title:'Carta de Hogwarts Recibida', cost:{Mente:4}, desc:'Tu convocatoria a hacer las cosas distinto, aceptada.'},
+  {id:'hp-vuelo-escoba', tier:'corto', franchise:'Harry Potter', icon:'🧹', title:'Vuelo en Escoba Estable', cost:{Cuerpo:4}, desc:'No te caíste ni una vez del entrenamiento de hoy.'},
+  {id:'hp-pocion-multijugos', tier:'corto', franchise:'Harry Potter', icon:'🧪', title:'Poción Multijugos Preparada', cost:{Hogar:5}, desc:'Requiere paciencia y precisión — igual que ordenar tu espacio.'},
+  {id:'hp-alohomora', tier:'medio', franchise:'Harry Potter', icon:'🔓', title:'Hechizo Alohomora del Pendiente Cerrado', cost:{Hogar:6, Trabajo:5}, desc:'Abriste esa puerta — o ese trámite — que llevabas evitando.'},
+  {id:'hp-clase-pociones', tier:'medio', franchise:'Harry Potter', icon:'⚗️', title:'Clase de Pociones Aprobada', cost:{Mente:6, Trabajo:6}, desc:'Ni el profesor más exigente encontró un solo error.'},
+  {id:'hp-partido-quidditch', tier:'medio', franchise:'Harry Potter', icon:'🏆', title:'Partido de Quidditch Ganado', cost:{Cuerpo:7, Trabajo:5}, desc:'Atrapaste la snitch — o el pendiente urgente — antes que nadie.'},
+  {id:'hp-bosque-prohibido', tier:'medio', franchise:'Harry Potter', icon:'🌲', title:'Bosque Prohibido Explorado', cost:{Cuerpo:6, Mente:6}, desc:'Fuiste a la parte incómoda de tus pendientes y volviste entero/a.'},
+  {id:'copa-casas-unidas', tier:'largo', franchise:'Harry Potter', icon:'🏆', title:'Copa de las Casas Unidas', cost:{Hogar:7, Cuerpo:7, Mente:7, Trabajo:7}, desc:'Como si las cuatro casas cooperaran por una vez: equilibrio total entre tus áreas.'},
+  {id:'hp-torneo-tres-magos', tier:'largo', franchise:'Harry Potter', icon:'🔥', title:'Torneo de los Tres Magos Superado', cost:{Cuerpo:9, Mente:9, Trabajo:9}, desc:'Tres pruebas, tres frentes de tu vida, un solo campeón.'},
+
+  // ============ Regular Show ============
+  {id:'carrito-mantenimiento', tier:'corto', franchise:'Regular Show', icon:'🌳', title:'Insignia del Carrito de Mantenimiento', cost:{Trabajo:4}, desc:'Ni Benson tendría quejas: 4 tareas de Trabajo sin excusas de última hora.'},
+  {id:'rs-slushie-cafe', tier:'corto', franchise:'Regular Show', icon:'🥤', title:'Slushie de Café Ganado', cost:{Cuerpo:3}, desc:'Te lo mereces — 3 tareas de Cuerpo completadas sin excusas.'},
+  {id:'rs-descanso-benson', tier:'corto', franchise:'Regular Show', icon:'🍂', title:'Descanso Aprobado por el Jefe', cost:{Hogar:4}, desc:'Terminaste antes de que te llamaran la atención.'},
+  {id:'rs-reto-superado', tier:'corto', franchise:'Regular Show', icon:'🎮', title:'Reto de los Compas Superado', cost:{Mente:4}, desc:'Por una vez, terminaste el reto sin que se saliera de control.'},
+  {id:'rs-turno-completo', tier:'medio', franchise:'Regular Show', icon:'🍁', title:'Turno Completo en el Parque', cost:{Trabajo:6, Hogar:6}, desc:'Un día entero de trabajo sin que se convirtiera en una aventura cósmica.'},
+  {id:'rs-amistad-inquebrantable', tier:'medio', franchise:'Regular Show', icon:'🤝', title:'Amistad Inquebrantable', cost:{Mente:5, Cuerpo:5}, desc:'Cuidaste de tu cuerpo y tu mente como se cuida un buen dúo.'},
+  {id:'rs-escape-dimension', tier:'medio', franchise:'Regular Show', icon:'🌀', title:'Escape de la Dimensión del Caos', cost:{Hogar:7, Mente:5}, desc:'Volviste a la realidad y ordenaste todo a tiempo.'},
+  {id:'rs-concierto-energia', tier:'medio', franchise:'Regular Show', icon:'🎸', title:'Concierto de Energía Intensa', cost:{Cuerpo:6, Trabajo:6}, desc:'Energía intensa, canalizada exactamente donde debía.'},
+  {id:'rs-salvaste-parque', tier:'largo', franchise:'Regular Show', icon:'🌲', title:'Salvaste el Parque (Otra Vez)', cost:{Hogar:8, Cuerpo:8, Trabajo:8}, desc:'Como en cada episodio: el desastre se resolvió justo a tiempo.'},
+  {id:'rs-fin-de-era', tier:'largo', franchise:'Regular Show', icon:'🌇', title:'Fin de una Era en el Parque', cost:{Hogar:7, Cuerpo:7, Mente:7, Trabajo:7}, desc:'Cerraste un ciclo completo de constancia en las cuatro áreas.'},
+
+  // ============ NBA ============
+  {id:'nba-tiro-libre', tier:'corto', franchise:'NBA', icon:'🎯', title:'Tiro Libre Perfecto', cost:{Trabajo:3}, desc:'Sin presión, sin fallar: una tarea de Trabajo directa a la canasta.'},
+  {id:'nba-bloqueo-partido', tier:'corto', franchise:'NBA', icon:'🙌', title:'Bloqueo del Partido', cost:{Cuerpo:4}, desc:'Defendiste tu rutina de Cuerpo sin dejar pasar nada.'},
+  {id:'nba-asistencia-decisiva', tier:'corto', franchise:'NBA', icon:'🤲', title:'Asistencia Decisiva', cost:{Hogar:4}, desc:'No anotaste tú solo/a, pero tu casa quedó mejor gracias a ti.'},
+  {id:'nba-record-triples', tier:'corto', franchise:'NBA', icon:'🏀', title:'Récord Personal de Triples', cost:{Mente:5}, desc:'Tres tareas de Mente, una tras otra, sin fallar.'},
+  {id:'mvp-semana', tier:'medio', franchise:'NBA', icon:'🏀', title:'Trofeo MVP de la Semana', cost:{Cuerpo:6, Trabajo:6}, desc:'Rendimiento sostenido, sin necesidad de tiempo extra.'},
+  {id:'nba-buzzer-beater', tier:'medio', franchise:'NBA', icon:'⏱️', title:'Buzzer Beater de Último Momento', cost:{Trabajo:7, Mente:5}, desc:'Justo antes de que se acabara el tiempo, lo lograste.'},
+  {id:'nba-contrato-maximo', tier:'medio', franchise:'NBA', icon:'📝', title:'Contrato Máximo Renovado', cost:{Hogar:6, Trabajo:6}, desc:'Te comprometiste contigo mismo/a por otra temporada más.'},
+  {id:'nba-racha-victorias', tier:'medio', franchise:'NBA', icon:'🔥', title:'Racha de Victorias', cost:{Cuerpo:6, Hogar:6}, desc:'Varios días seguidos sin perder el ritmo.'},
+  {id:'nba-triple-doble', tier:'largo', franchise:'NBA', icon:'📊', title:'Triple-Doble Conseguido', cost:{Cuerpo:8, Mente:8, Trabajo:8}, desc:'Dominaste tres frentes distintos, como en una noche perfecta.'},
+  {id:'nba-anillo-campeonato', tier:'largo', franchise:'NBA', icon:'🏆', title:'Anillo de Campeonato', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'La temporada completa, coronada con constancia.'},
+
+  // ============ UFC ============
+  {id:'bmf-junior', tier:'corto', franchise:'UFC', icon:'🥊', title:'Cinturón BMF Junior', cost:{Cuerpo:6}, desc:'Todavía no defiendes el título, pero ya entrenas como campeón.'},
+  {id:'ufc-round1-decision', tier:'corto', franchise:'UFC', icon:'🔔', title:'Round 1 Ganado por Decisión', cost:{Trabajo:4}, desc:'No fue nocaut, pero ganaste el primer asalto del día.'},
+  {id:'ufc-pesaje-superado', tier:'corto', franchise:'UFC', icon:'⚖️', title:'Pesaje Superado', cost:{Cuerpo:3}, desc:'Llegaste al peso — a la meta — que te propusiste.'},
+  {id:'ufc-entrada-triunfal', tier:'corto', franchise:'UFC', icon:'🚪', title:'Entrada Triunfal a la Jaula', cost:{Mente:4}, desc:'Te presentaste a la tarea difícil sin dar un paso atrás.'},
+  {id:'ufc-sumision-procrastinar', tier:'medio', franchise:'UFC', icon:'🤼', title:'Sumisión Técnica al Procrastinar', cost:{Mente:6, Trabajo:6}, desc:'Lo tenías dominado desde el primer minuto.'},
+  {id:'ufc-camp-entrenamiento', tier:'medio', franchise:'UFC', icon:'🥋', title:'Camp de Entrenamiento Completo', cost:{Cuerpo:7, Hogar:5}, desc:'Semanas de preparación, un solo objetivo cumplido.'},
+  {id:'ufc-noqueaste-burnout', tier:'medio', franchise:'UFC', icon:'🥊', title:'Noqueaste al Burnout', cost:{Cuerpo:6, Mente:6}, desc:'Medalla BMF: has noqueado el burnout, al menos por hoy.'},
+  {id:'ufc-main-event', tier:'medio', franchise:'UFC', icon:'🎟️', title:'Main Event de la Semana', cost:{Trabajo:7, Cuerpo:5}, desc:'Tu semana fue el combate estelar, y ganaste.'},
+  {id:'ufc-titulo-indiscutido', tier:'largo', franchise:'UFC', icon:'🏆', title:'Título Indiscutido', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'No hay dudas: dominaste las cuatro divisiones de tu vida.'},
+  {id:'ufc-salon-fama', tier:'largo', franchise:'UFC', icon:'⭐', title:'Salón de la Fama Personal', cost:{Cuerpo:10, Mente:10, Trabajo:10}, desc:'Una racha de constancia que merece quedar en la historia.'},
+
+  // ============ Videojuegos ============
+  {id:'speedrun-domestico', tier:'corto', franchise:'Videojuegos', icon:'🎮', title:'Logro: Speedrun Doméstico', cost:{Hogar:4}, desc:'4 tareas de Hogar completadas en tiempo récord. Nueva marca personal desbloqueada.'},
+  {id:'vg-checkpoint-guardado', tier:'corto', franchise:'Videojuegos', icon:'💾', title:'Checkpoint Guardado', cost:{Trabajo:3}, desc:'Guardaste tu progreso antes de seguir. Inteligente.'},
+  {id:'vg-combo-x3', tier:'corto', franchise:'Videojuegos', icon:'🎯', title:'Combo x3 Desbloqueado', cost:{Mente:4}, desc:'Tres tareas de Mente seguidas, sin cortar la racha.'},
+  {id:'vg-vida-extra', tier:'corto', franchise:'Videojuegos', icon:'❤️', title:'Vida Extra Conseguida', cost:{Cuerpo:4}, desc:'Te cuidaste hoy, y eso te dio más margen para mañana.'},
+  {id:'new-game-plus', tier:'medio', franchise:'Videojuegos', icon:'🕹️', title:'Medalla New Game+', cost:{Trabajo:6, Cuerpo:6}, desc:'Reiniciaste con todo lo aprendido y subiste de nivel.'},
+  {id:'vg-jefe-final', tier:'medio', franchise:'Videojuegos', icon:'👾', title:'Jefe Final Derrotado', cost:{Trabajo:7, Mente:5}, desc:'El pendiente que dabas por imposible, cayó.'},
+  {id:'vg-mapa-100', tier:'medio', franchise:'Videojuegos', icon:'🗺️', title:'Mapa Completo al 100%', cost:{Hogar:6, Mente:6}, desc:'No dejaste ni una esquina sin explorar.'},
+  {id:'vg-modo-coop', tier:'medio', franchise:'Videojuegos', icon:'🎮', title:'Modo Co-op Activado', cost:{Cuerpo:5, Hogar:5}, desc:'Body doubling en acción — no lo hiciste solo/a, y está bien.'},
+  {id:'logro-platino', tier:'largo', franchise:'Videojuegos', icon:'💯', title:'Logro Platino: 100% Completado', cost:{Hogar:6, Cuerpo:6, Mente:6, Trabajo:6}, desc:'El logro más difícil de conseguir: constancia en absolutamente todo.'},
+  {id:'vg-creditos-finales', tier:'largo', franchise:'Videojuegos', icon:'🎬', title:'Créditos Finales Desbloqueados', cost:{Hogar:8, Cuerpo:8, Mente:8, Trabajo:8}, desc:'Llegaste hasta el final del juego — y hay contenido post-créditos esperando.'},
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  tasks: [],
+  moodLog: [],
+  focusSessions: [],
+  coins: {Hogar:0, Cuerpo:0, Mente:0, Trabajo:0},
+  coinsEarnedTotal: {Hogar:0, Cuerpo:0, Mente:0, Trabajo:0},
+  earnedMedals: [],
+  settings: { theme:'dark', motion:'normal', font:'normal', remindersOn:true, reminderInterval:45,
+    pomodoroFocus:25, pomodoroBreak:5, hyperfocusCheckIn:45, routineSeeded:false, notifTasksOn:true,
+    ttsVoiceURI:null, ttsRate:0.95 }
+};
+let ui = {
+  activeTab:'inicio',
+  taskView:'dia',
+  taskCursor: todayStr(),
+  emoDraft: { primary:null, nuance:null, intensity:5, body:[], note:'' },
+  emoHistoryCount: 8,
+  reminderNextAt: null,
+  medalTier: 'all',
+};
+
+/* ============================================================
+   STORAGE
+   Dentro de Claude.ai usa window.storage (se sincroniza con tu cuenta,
+   entre dispositivos). Si la app corre fuera de Claude —hosteada como PWA
+   o empaquetada como APK— window.storage no existe, así que se usa
+   localStorage del propio dispositivo como respaldo automático. En ese
+   modo los datos se guardan localmente, pero no se sincronizan solos
+   entre dispositivos distintos (para eso haría falta un servidor propio).
+   ============================================================ */
+const HAS_CLOUD_STORAGE = (typeof window.storage === 'object' && window.storage !== null && typeof window.storage.get === 'function');
+async function safeGet(key){
+  if(HAS_CLOUD_STORAGE){
+    try{ const r = await window.storage.get(key, false); return r ? r.value : null; }
+    catch(e){ /* si falla, cae al respaldo local */ }
+  }
+  try{ return window.localStorage.getItem('espacio-nd:'+key); }catch(e){ return null; }
+}
+async function safeSet(key, value){
+  if(HAS_CLOUD_STORAGE){
+    try{ await window.storage.set(key, value, false); return; }
+    catch(e){ /* si falla, cae al respaldo local */ }
+  }
+  try{ window.localStorage.setItem('espacio-nd:'+key, value); }catch(e){ /* modo memoria si todo falla */ }
+}
+async function loadAll(){
+  const [t,m,f,s,r] = await Promise.all([safeGet('tasks'), safeGet('mood-log'), safeGet('focus-sessions'), safeGet('settings'), safeGet('rewards')]);
+  try{ state.tasks = t ? JSON.parse(t) : []; }catch(e){ state.tasks = []; }
+  try{ state.moodLog = m ? JSON.parse(m) : []; }catch(e){ state.moodLog = []; }
+  try{ state.focusSessions = f ? JSON.parse(f) : []; }catch(e){ state.focusSessions = []; }
+  try{ state.settings = s ? Object.assign({}, state.settings, JSON.parse(s)) : state.settings; }catch(e){}
+  try{
+    const parsed = r ? JSON.parse(r) : null;
+    state.coins = (parsed && parsed.coins) ? Object.assign({Hogar:0,Cuerpo:0,Mente:0,Trabajo:0}, parsed.coins) : {Hogar:0,Cuerpo:0,Mente:0,Trabajo:0};
+    state.coinsEarnedTotal = (parsed && parsed.coinsEarnedTotal) ? Object.assign({Hogar:0,Cuerpo:0,Mente:0,Trabajo:0}, parsed.coinsEarnedTotal) : {Hogar:0,Cuerpo:0,Mente:0,Trabajo:0};
+    state.earnedMedals = (parsed && parsed.earnedMedals) ? parsed.earnedMedals : [];
+  }catch(e){ state.coins={Hogar:0,Cuerpo:0,Mente:0,Trabajo:0}; state.coinsEarnedTotal={Hogar:0,Cuerpo:0,Mente:0,Trabajo:0}; state.earnedMedals=[]; }
+  // migra tareas de esquemas anteriores de categoría a las 4 categorías de recompensa
+  let migrated = false;
+  state.tasks.forEach(tk => {
+    if(!REWARD_CATEGORY_KEYS.includes(tk.category)){ tk.category = autoCategorize((tk.title||'')+' '+(tk.notes||'')); migrated = true; }
+  });
+  if(migrated) saveTasks();
+  // siembra única de rutina diaria sugerida (agua, lectura, movimiento, regulación mental...)
+  if(!state.settings.routineSeeded){
+    state.tasks.push(...defaultRoutineTasks(todayStr()));
+    state.settings.routineSeeded = true;
+    saveTasks(); saveSettings();
+  }
+}
+function defaultRoutineTasks(dateStr){
+  return [
+    {title:'Tender la cama', category:'Hogar', energy:'bajo', priority:'baja', time:'08:00', notes:'Un logro pequeño que arranca el día con impulso.'},
+    {title:'Ordenar un espacio pequeño (5 min)', category:'Hogar', energy:'bajo', priority:'baja', time:null, notes:'Un cajón, una mesa, una esquina — no todo el cuarto.'},
+    {title:'Beber 2 litros de agua', category:'Cuerpo', energy:'bajo', priority:'media', time:null, notes:'Repártelo durante el día, no de un jalón.'},
+    {title:'Estirar o moverte 10 minutos', category:'Cuerpo', energy:'medio', priority:'media', time:null, notes:''},
+    {title:'Salir a tomar aire o luz natural 5-10 min', category:'Cuerpo', energy:'bajo', priority:'baja', time:null, notes:''},
+    {title:'Planear el día: revisar tus tareas de hoy', category:'Trabajo', energy:'bajo', priority:'media', time:'08:30', notes:'Abre Espacio ND y mira qué tienes hoy, sin agobiarte.'},
+    {title:'Meditar o respirar conscientemente 5 minutos', category:'Mente', energy:'bajo', priority:'media', time:null, notes:'Puedes usar la guía de respiración en Regulación.'},
+    {title:'Registrar cómo te sientes', category:'Mente', energy:'bajo', priority:'media', time:'21:00', notes:'Un check-in rápido en el Espacio Emocional.'},
+    {title:'Leer 10 páginas', category:'Mente', energy:'bajo', priority:'baja', time:'21:30', notes:''},
+  ].map(t => Object.assign({id:uid(), date:dateStr, recurrence:'diaria', recurrenceEnd:null, completedDates:[], createdAt:Date.now()}, t));
+}
+function addSuggestedRoutine(){
+  const existingTitles = new Set(state.tasks.filter(t => t.recurrence==='diaria').map(t => t.title.toLowerCase().trim()));
+  const candidates = defaultRoutineTasks(todayStr());
+  const toAdd = candidates.filter(c => !existingTitles.has(c.title.toLowerCase().trim()));
+  if(toAdd.length===0){ showToast('Ya tienes todas las tareas de rutina sugeridas.'); return; }
+  state.tasks.push(...toAdd);
+  saveTasks();
+  showToast(`Se añadieron ${toAdd.length} tarea${toAdd.length===1?'':'s'} de rutina diaria.`);
+  rerender();
+}
+function saveTasks(){ safeSet('tasks', JSON.stringify(state.tasks)); }
+function saveMood(){ safeSet('mood-log', JSON.stringify(state.moodLog)); }
+function saveFocus(){ safeSet('focus-sessions', JSON.stringify(state.focusSessions)); }
+function saveSettings(){ safeSet('settings', JSON.stringify(state.settings)); }
+function saveRewards(){ safeSet('rewards', JSON.stringify({coins:state.coins, coinsEarnedTotal:state.coinsEarnedTotal, earnedMedals:state.earnedMedals})); }
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayStr(){ return toISO(new Date()); }
+function toISO(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseDate(str){ const [y,m,d] = str.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function addMonths(d, n){ const r = new Date(d); r.setMonth(r.getMonth()+n); return r; }
+function mondayOf(d){ const day = (d.getDay()+6)%7; return addDays(d, -day); }
+function fmtLong(d){ return WEEKDAYS_LONG[(d.getDay()+6)%7] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()]; }
+function fmtShort(d){ return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function mmss(totalSec){ const s=Math.max(0,Math.round(totalSec)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return h>0 ? (h+':'+pad(m)+':'+pad(sec)) : (pad(m)+':'+pad(sec)); }
+function findTech(id){ for(const g of TECHNIQUES){ const f=g.items.find(i=>i.id===id); if(f) return f; } return null; }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+const ICONS = {
+  inicio:'<path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/>',
+  tareas:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12.5l2.3 2.3L16 9.3"/>',
+  enfoque:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/>',
+  emocional:'<path d="M3 13c1.8-4 3.6-4 5.4 0s3.6 4 5.4 0 3.6-4 5.4 0"/><path d="M3 17.5c1.8-4 3.6-4 5.4 0s3.6 4 5.4 0 3.6-4 5.4 0" opacity="0.45"/>',
+  regulacion:'<path d="M5 19c8 1 14-5 14-14-9 0-14 6-14 14z"/><path d="M5 19c3-4.5 6.5-8 9-10.5"/>',
+  recompensas:'<circle cx="12" cy="8.5" r="5.2"/><path d="M9 13L7 21l5-3 5 3-2-8"/>',
+  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2.5 12h3M18.5 12h3M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/>',
+};
+const TABS = [
+  {id:'inicio', label:'Inicio'}, {id:'tareas', label:'Tareas'}, {id:'enfoque', label:'Enfoque'},
+  {id:'emocional', label:'Emocional'}, {id:'regulacion', label:'Regulación'}, {id:'recompensas', label:'Recompensas'}, {id:'ajustes', label:'Ajustes'},
+];
+function renderNav(){
+  const bar = document.getElementById('tabbar');
+  bar.innerHTML = TABS.map(t => `<button class="tab-btn${t.id===ui.activeTab?' active':''}" data-tab="${t.id}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[t.id]}</svg>
+    ${t.label}</button>`).join('');
+}
+function switchTab(id){
+  ui.activeTab = id;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id==='view-'+id));
+  window.scrollTo({top:0, behavior: state.settings.motion==='reduced' ? 'auto':'smooth'});
+  if(id==='inicio') renderInicio();
+  else if(id==='tareas') renderTareas();
+  else if(id==='enfoque') renderEnfoque();
+  else if(id==='emocional') renderEmocional();
+  else if(id==='regulacion') renderRegulacion();
+  else if(id==='recompensas') renderRecompensas();
+  else if(id==='ajustes') renderAjustes();
+}
+
+/* ============================================================
+   MODAL / TOAST
+   ============================================================ */
+function openModal(html){
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-root').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modal-root').classList.remove('open');
+  document.getElementById('modal-box').innerHTML = '';
+}
+function showToast(html, opts){
+  opts = opts || {};
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<div style="flex:1">${html}</div><button class="toast-close" data-toast-close aria-label="Cerrar">✕</button>`;
+  root.appendChild(el);
+  el.querySelector('[data-toast-close]').addEventListener('click', () => el.remove());
+  if(!opts.persistent){ setTimeout(() => { if(el.parentNode) el.remove(); }, opts.timeout || 4200); }
+  return el;
+}
+
+/* ============================================================
+   INIT / HEARTBEAT
+   ============================================================ */
+function applySettingsToDOM(){
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.documentElement.setAttribute('data-motion', state.settings.motion);
+  document.documentElement.setAttribute('data-font', state.settings.font);
+}
+function wireGlobalEvents(){
+  document.getElementById('tabbar').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn'); if(btn) switchTab(btn.dataset.tab);
+  });
+  document.getElementById('modal-root').addEventListener('click', e => {
+    if(e.target.closest('[data-close-modal]')) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape') closeModal();
+  });
+  document.addEventListener('click', e => {
+    const link = e.target.closest('[data-goto-tab]');
+    if(link){ switchTab(link.dataset.gotoTab); if(link.dataset.highlight){ setTimeout(()=>highlightTech(link.dataset.highlight), 60);} }
+  });
+}
+function highlightTech(id){
+  const el = document.querySelector(`[data-tech-card="${id}"]`);
+  if(el){ el.scrollIntoView({behavior: state.settings.motion==='reduced'?'auto':'smooth', block:'center'}); el.classList.add('tech-highlight'); setTimeout(()=>el.classList.remove('tech-highlight'), 2200); expandTech(id, true); }
+}
+function scheduleReminder(){
+  if(state.settings.remindersOn) ui.reminderNextAt = Date.now() + state.settings.reminderInterval*60000;
+  else ui.reminderNextAt = null;
+}
+function notifyUser(title, body, tag){
+  showToast(`🔔 <strong>${escapeHtml(title)}</strong><br>${escapeHtml(body)}`, {persistent:true});
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  try{
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){
+      navigator.serviceWorker.controller.postMessage({type:'SHOW_NOTIFICATION', title, body, tag});
+    } else {
+      new Notification(title, {body, tag, icon:'icon-192.png'});
+    }
+  }catch(e){}
+}
+function reminderTick(){
+  if(!state.settings.remindersOn || !ui.reminderNextAt) return;
+  if(Date.now() >= ui.reminderNextAt){
+    notifyUser('Pausa breve 💧', '¿Ya tomaste agua, comiste algo o te moviste un poco hoy?', 'pausa-breve');
+    ui.reminderNextAt = Date.now() + state.settings.reminderInterval*60000;
+  }
+}
+let notifiedTaskSlots = new Set();
+function taskTimeTick(){
+  if(!state.settings.notifTasksOn) return;
+  const now = new Date();
+  const hhmm = pad(now.getHours())+':'+pad(now.getMinutes());
+  const today = todayStr();
+  tasksForDate(today).filter(t => t.time===hhmm && !t.completedDates.includes(today)).forEach(t => {
+    const key = t.id+'-'+today+'-'+hhmm;
+    if(notifiedTaskSlots.has(key)) return;
+    notifiedTaskSlots.add(key);
+    notifyUser('Hora de: '+t.title, t.notes ? t.notes : ('Programada para las '+t.time+'.'), 'task-'+t.id);
+  });
+}
+function tick(){
+  reminderTick();
+  taskTimeTick();
+  if(typeof focusTick === 'function') focusTick();
+}
+function registerServiceWorker(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }
+}
+function handleShortcutAction(){
+  const params = new URLSearchParams(location.search);
+  const action = params.get('action');
+  if(!action) return;
+  if(action==='new-task'){ openTaskModal(null, todayStr()); }
+  else if(action==='focus'){ switchTab('enfoque'); }
+  else if(action==='emotional'){ switchTab('emocional'); }
+  else if(action==='briefing'){ switchTab('inicio'); setTimeout(playDailyBriefing, 300); }
+  // limpia el parámetro para que recargar la página no repita la acción
+  history.replaceState(null, '', location.pathname);
+}
+async function init(){
+  applySettingsToDOM();
+  await loadAll();
+  applySettingsToDOM();
+  renderNav();
+  wireGlobalEvents();
+  switchTab('inicio');
+  handleShortcutAction();
+  scheduleReminder();
+  registerServiceWorker();
+  setInterval(tick, 1000);
+}
+init();
+
+/* ============================================================
+   REFRESH HELPER
+   ============================================================ */
+function rerender(){
+  const id = ui.activeTab;
+  if(id==='inicio') renderInicio();
+  else if(id==='tareas') renderTareas();
+  else if(id==='enfoque') renderEnfoque();
+  else if(id==='emocional') renderEmocional();
+  else if(id==='regulacion') renderRegulacion();
+  else if(id==='recompensas') renderRecompensas();
+  else if(id==='ajustes') renderAjustes();
+}
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+function greetingText(){
+  const h = new Date().getHours();
+  if(h < 12) return 'Buenos días';
+  if(h < 19) return 'Buenas tardes';
+  return 'Buenas noches';
+}
+function renderInicio(){
+  const today = todayStr();
+  const todays = state.tasks.filter(t => taskOccursOn(t, today));
+  const pending = todays.filter(t => !t.completedDates.includes(today));
+  const done = todays.filter(t => t.completedDates.includes(today));
+
+  const el = document.getElementById('view-inicio');
+  el.innerHTML = `
+    <div class="card" style="text-align:center; padding-top:26px;">
+      <div class="breath-wrap" style="width:90px; height:90px;">
+        <div class="breath-ring r1" style="position:absolute; width:90px; height:90px;"></div>
+        <div class="breath-ring r2" style="position:absolute; width:64px; height:64px; top:13px; left:13px;"></div>
+      </div>
+      <h2 style="font-size:1.5rem; margin-top:14px;">${greetingText()}</h2>
+      <p class="muted" style="margin-top:6px; max-width:440px; margin-left:auto; margin-right:auto;">
+        Este es tu espacio para organizarte, hacer una pausa o simplemente entender un poco mejor cómo te sientes hoy — a tu ritmo.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+        <button class="btn btn-emotion" data-goto-tab="emocional">Cómo me siento hoy</button>
+        <button class="btn btn-focus" data-goto-tab="enfoque">Iniciar enfoque</button>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-ghost" id="briefing-btn">🎙️ Escuchar mi resumen del día</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <div>
+          <span class="eyebrow">Hoy</span>
+          <h3 class="section-title">${fmtLong(new Date())}</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-add-today>+ Tarea</button>
+      </div>
+      ${todays.length===0 ? `<p class="faint">No tienes tareas para hoy. Puedes añadir una o simplemente descansar.</p>` : `
+      <p class="faint" style="margin-bottom:10px;">${done.length} de ${todays.length} completadas</p>
+      <div id="inicio-today-list"></div>
+      `}
+    </div>
+
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div>
+          <span class="eyebrow">Recompensas</span>
+          <h3 class="section-title">Tu monedero</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-goto-tab="recompensas">Ver medallero →</button>
+      </div>
+      <div class="coin-grid" id="inicio-coin-preview"></div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Tu perfil autoevaluado</span>
+      <h3 class="section-title" style="margin-bottom:4px;">Referencia de tu diagrama T-EYE</h3>
+      <p class="faint" style="margin-bottom:14px;">Basado en tu autoevaluación — no es un diagnóstico clínico, es un punto de partida para personalizar tus herramientas.</p>
+      <div id="inicio-profile"></div>
+    </div>
+
+    <p class="faint" style="text-align:center; padding:6px 10px 0;">
+      Espacio ND es una herramienta de autogestión. No sustituye una evaluación ni acompañamiento profesional — si en algún momento sientes que necesitas más apoyo, mereces tenerlo.
+    </p>
+  `;
+
+  if(todays.length){
+    const list = document.getElementById('inicio-today-list');
+    const sorted = [...pending, ...done];
+    list.innerHTML = sorted.map(t => taskRowHTML(t, today)).join('');
+    wireTaskRows(list, today);
+  }
+  document.getElementById('inicio-coin-preview').innerHTML = REWARD_CATEGORIES.map(c => `
+    <div class="coin-card">
+      <span style="font-size:1.5rem;">${c.icon}</span>
+      <strong style="font-family:var(--font-mono); font-size:1.1rem;">${state.coins[c.key]||0}</strong>
+      <span class="faint" style="font-size:0.7rem;">${c.label}</span>
+    </div>
+  `).join('');
+  document.getElementById('inicio-profile').innerHTML = PROFILE.map(p => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:5px;">
+        <span style="font-weight:700;">${p.label}</span>
+        <span class="muted">${p.pct!==null ? p.pct+'%' : p.note}</span>
+      </div>
+      <div style="height:7px; border-radius:6px; background:var(--bg-soft); overflow:hidden;">
+        <div style="height:100%; width:${p.pct!==null?p.pct:78}%; background:${p.color}; border-radius:6px;"></div>
+      </div>
+    </div>
+  `).join('');
+  document.querySelector('[data-add-today]').addEventListener('click', () => openTaskModal(null, today));
+  const briefBtn = document.getElementById('briefing-btn');
+  if(briefBtn) briefBtn.addEventListener('click', toggleDailyBriefing);
+}
+
+/* ============================================================
+   TASK ROW (shared between Inicio + task views)
+   ============================================================ */
+function taskRowHTML(t, dateStr){
+  const done = t.completedDates.includes(dateStr);
+  return `<div class="task-row" data-task-id="${t.id}" style="display:flex; align-items:flex-start; gap:11px; padding:10px 0; border-bottom:1px solid var(--border-soft);">
+    <button class="task-check" data-toggle style="width:23px; height:23px; flex-shrink:0; margin-top:1px; border-radius:7px; border:1.6px solid ${done?'var(--accent-calm)':'var(--border)'}; background:${done?'var(--accent-calm)':'transparent'}; display:flex; align-items:center; justify-content:center; color:#12281E;">
+      ${done? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>' : ''}
+    </button>
+    <div style="flex:1; min-width:0;" data-edit>
+      <p style="${done?'text-decoration:line-through; color:var(--text-faint);':''} font-weight:600; word-break:break-word;">${escapeHtml(t.title)}</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;">
+        ${t.time ? `<span class="faint" style="font-family:var(--font-mono);">${t.time}</span>` : ''}
+        <span class="pill pill-${t.priority}">${t.priority}</span>
+        ${t.energy ? `<span class="faint">energía ${t.energy}</span>` : ''}
+        ${t.recurrence!=='none' ? `<span class="faint">↻ ${t.recurrence}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+function wireTaskRows(container, dateStr){
+  container.querySelectorAll('.task-row').forEach(row => {
+    const id = row.dataset.taskId;
+    row.querySelector('[data-toggle]').addEventListener('click', () => { toggleTaskComplete(id, dateStr); });
+    row.querySelector('[data-edit]').addEventListener('click', () => { const t = state.tasks.find(x=>x.id===id); if(t) openTaskModal(t, dateStr); });
+  });
+}
+function toggleTaskComplete(id, dateStr){
+  const t = state.tasks.find(x => x.id === id); if(!t) return;
+  const i = t.completedDates.indexOf(dateStr);
+  const cat = REWARD_CATEGORY_KEYS.includes(t.category) ? t.category : null;
+  if(i>=0){
+    t.completedDates.splice(i,1);
+    if(cat) state.coins[cat] = Math.max(0, (state.coins[cat]||0)-1);
+  } else {
+    t.completedDates.push(dateStr);
+    if(cat){
+      state.coins[cat] = (state.coins[cat]||0)+1;
+      state.coinsEarnedTotal[cat] = (state.coinsEarnedTotal[cat]||0)+1;
+      const c = REWARD_CATEGORY_MAP[cat];
+      showToast(`✓ Tarea completada · +1 ${c.icon} moneda de ${cat}`, {timeout:2400});
+    }
+  }
+  saveTasks(); saveRewards(); rerender();
+}
+
+/* ============================================================
+   RESUMEN DIARIO EN VOZ (Web Speech API — sin servicios externos)
+   ============================================================ */
+let ttsVoices = [];
+function loadTtsVoices(){ ttsVoices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : []; }
+if('speechSynthesis' in window){
+  loadTtsVoices();
+  window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+}
+function pickSpanishVoice(){
+  // 1. si el usuario eligió una voz explícita en Ajustes y sigue disponible, respétala
+  if(state.settings.ttsVoiceURI){
+    const chosen = ttsVoices.find(v => v.voiceURI === state.settings.ttsVoiceURI);
+    if(chosen) return chosen;
+  }
+  // 2. si no, elige automáticamente la voz en español que suene menos robótica:
+  //    las voces "de red" (localService:false) casi siempre son más naturales que las
+  //    voces locales compactas tipo eSpeak, y nombres como "Google"/"Natural"/"Neural"
+  //    suelen indicar motores de mayor calidad.
+  const spanish = ttsVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  const pool = spanish.length ? spanish : ttsVoices;
+  if(pool.length===0) return null;
+  const scored = pool.map(v => {
+    let score = 0;
+    if(v.localService===false) score += 3;
+    if(/google/i.test(v.name)) score += 2;
+    if(/natural|enhanced|premium|neural|plus/i.test(v.name)) score += 3;
+    if(/mx|mexic/i.test(v.lang+' '+v.name)) score += 1;
+    else if(/es-419|es-us/i.test(v.lang)) score += 0.5;
+    return {v, score};
+  }).sort((a,b) => b.score-a.score);
+  return scored[0].v;
+}
+function spokenTime(hhmm){
+  const [h,m] = hhmm.split(':').map(Number);
+  const period = h<12 ? 'de la mañana' : h<19 ? 'de la tarde' : 'de la noche';
+  const h12 = ((h+11)%12)+1;
+  return m===0 ? `${h12} en punto ${period}` : `${h12} y ${m} ${period}`;
+}
+// Devuelve el resumen como una lista de frases cortas y completas en vez de un solo
+// bloque largo: hablar frase por frase (con una pequeña pausa entre cada una) sse oye
+// mucho más parecido a una persona hablando que una sola oración gigante y corrida.
+function buildDailyBriefingLines(){
+  const today = todayStr();
+  const list = tasksForDate(today);
+  const now = new Date();
+  const lines = [`${greetingText()}.`, `Hoy es ${fmtLong(now)}.`];
+  if(list.length===0){
+    lines.push('No tienes tareas programadas en tu lista por ahora.');
+    lines.push('Puede ser un buen momento para descansar, o para planear algo con calma desde la pestaña de Tareas.');
+  } else {
+    const timed = list.filter(t => t.time).sort((a,b) => a.time.localeCompare(b.time));
+    const untimed = list.filter(t => !t.time);
+    lines.push(`Tienes ${list.length} tarea${list.length===1?'':'s'} para hoy.`);
+    timed.forEach(t => lines.push(`A las ${spokenTime(t.time)}: ${t.title}.`));
+    if(untimed.length){
+      lines.push('Sin hora fija, pero también para hoy: ' + untimed.map(t => t.title).join(', ') + '.');
+    }
+    const alta = list.filter(t => t.priority==='alta');
+    if(alta.length){
+      lines.push(`Presta especial atención a ${alta.map(t => t.title).join(' y ')}, marcada${alta.length===1?'':'s'} como prioridad alta.`);
+    }
+  }
+  lines.push('Recuerda ir a tu ritmo. Puedes ver todo con más detalle en la pestaña de Tareas.');
+  return lines;
+}
+let briefingPlaying = false;
+let briefingQueue = [];
+let briefingIndex = 0;
+function speakLine(text, onDone){
+  const utt = new SpeechSynthesisUtterance(text);
+  const voice = pickSpanishVoice();
+  if(voice) utt.voice = voice;
+  utt.lang = voice ? voice.lang : 'es-MX';
+  utt.rate = state.settings.ttsRate || 0.95;
+  utt.pitch = 1;
+  utt.onend = onDone;
+  utt.onerror = onDone;
+  window.speechSynthesis.speak(utt);
+}
+function speakNextBriefingLine(){
+  if(!briefingPlaying) return;
+  if(briefingIndex >= briefingQueue.length){ briefingPlaying = false; updateBriefingButton(false); return; }
+  const line = briefingQueue[briefingIndex];
+  speakLine(line, () => {
+    briefingIndex++;
+    if(briefingPlaying) setTimeout(speakNextBriefingLine, 280);
+  });
+}
+function playDailyBriefing(){
+  if(!('speechSynthesis' in window)){ showToast('Este navegador no soporta lectura de voz. Prueba desde Chrome en tu teléfono.'); return; }
+  window.speechSynthesis.cancel();
+  briefingQueue = buildDailyBriefingLines();
+  briefingIndex = 0;
+  briefingPlaying = true;
+  updateBriefingButton(true);
+  speakNextBriefingLine();
+}
+function stopDailyBriefing(){
+  briefingPlaying = false;
+  briefingQueue = []; briefingIndex = 0;
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  updateBriefingButton(false);
+}
+function toggleDailyBriefing(){
+  if(briefingPlaying) stopDailyBriefing();
+  else playDailyBriefing();
+}
+function updateBriefingButton(playing){
+  const btn = document.getElementById('briefing-btn');
+  if(btn) btn.textContent = playing ? '⏸ Detener resumen' : '🎙️ Escuchar mi resumen del día';
+}
+
+/* ============================================================
+   TAREAS
+   ============================================================ */
+function taskOccursOn(task, dateStr){
+  if(dateStr < task.date) return false;
+  if(task.recurrenceEnd && dateStr > task.recurrenceEnd) return false;
+  if(task.recurrence==='none' || !task.recurrence) return task.date===dateStr;
+  if(task.recurrence==='diaria') return true;
+  const start = parseDate(task.date), d = parseDate(dateStr);
+  if(task.recurrence==='semanal') return start.getDay()===d.getDay();
+  if(task.recurrence==='mensual') return start.getDate()===d.getDate();
+  return task.date===dateStr;
+}
+function tasksForDate(dateStr){
+  return state.tasks.filter(t => taskOccursOn(t, dateStr)).sort((a,b)=>{
+    if(a.time && b.time) return a.time.localeCompare(b.time);
+    if(a.time) return -1; if(b.time) return 1;
+    const order={alta:0,media:1,baja:2}; return order[a.priority]-order[b.priority];
+  });
+}
+function navigateTaskCursor(dir){
+  const d = parseDate(ui.taskCursor);
+  let nd;
+  if(ui.taskView==='dia') nd = addDays(d, dir);
+  else if(ui.taskView==='semana') nd = addDays(d, dir*7);
+  else if(ui.taskView==='mes') nd = new Date(d.getFullYear(), d.getMonth()+dir, 1);
+  else nd = new Date(d.getFullYear()+dir, d.getMonth(), 1);
+  ui.taskCursor = toISO(nd);
+}
+function renderTareas(){
+  const el = document.getElementById('view-tareas');
+  el.innerHTML = `
+    <div class="card" style="padding-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div class="chip-group" id="task-view-switch">
+          ${[['dia','Día'],['semana','Semana'],['mes','Mes'],['año','Año']].map(([v,l])=>`<button class="chip${ui.taskView===v?' selected':''}" data-view="${v}">${l}</button>`).join('')}
+        </div>
+        <button class="btn btn-primary btn-sm" data-new-task>+ Nueva tarea</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; justify-content:space-between;">
+        <button class="btn-icon" data-nav="-1" aria-label="Anterior">‹</button>
+        <h3 id="task-cursor-label" style="font-size:1.02rem; text-align:center; flex:1;"></h3>
+        <button class="btn-icon" data-nav="1" aria-label="Siguiente">›</button>
+      </div>
+      <div style="text-align:center; margin-top:8px;"><button class="btn btn-ghost btn-sm" data-today>Ir a hoy</button></div>
+    </div>
+    <div id="task-content"></div>
+  `;
+  document.getElementById('task-view-switch').addEventListener('click', e => {
+    const b = e.target.closest('[data-view]'); if(!b) return; ui.taskView = b.dataset.view; renderTareas();
+  });
+  document.querySelector('[data-new-task]').addEventListener('click', () => openTaskModal(null, ui.taskCursor));
+  document.querySelector('[data-today]').addEventListener('click', () => { ui.taskCursor = todayStr(); renderTareas(); });
+  el.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { navigateTaskCursor(parseInt(b.dataset.nav,10)); renderTareas(); }));
+
+  const cursorDate = parseDate(ui.taskCursor);
+  const label = document.getElementById('task-cursor-label');
+  const content = document.getElementById('task-content');
+  if(ui.taskView==='dia'){ label.textContent = fmtLong(cursorDate); renderDayView(content, ui.taskCursor); }
+  else if(ui.taskView==='semana'){ const mon = mondayOf(cursorDate); label.textContent = 'Semana del ' + fmtShort(mon) + ' al ' + fmtShort(addDays(mon,6)); renderWeekView(content, mon); }
+  else if(ui.taskView==='mes'){ label.textContent = MONTHS[cursorDate.getMonth()] + ' ' + cursorDate.getFullYear(); renderMonthView(content, cursorDate); }
+  else { label.textContent = String(cursorDate.getFullYear()); renderYearView(content, cursorDate); }
+}
+function renderDayView(container, dateStr){
+  const list = tasksForDate(dateStr);
+  if(list.length===0){
+    container.innerHTML = `<div class="card" style="text-align:center; padding:34px 20px;"><p class="muted">No hay tareas para este día.</p><p class="faint" style="margin-top:4px;">Puedes crear una o disfrutar el espacio libre.</p></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="card">${list.map(t => taskRowHTML(t, dateStr)).join('')}</div>`;
+  wireTaskRows(container.querySelector('.card'), dateStr);
+}
+function renderWeekView(container, monday){
+  let html = '<div class="week-grid">';
+  for(let i=0;i<7;i++){
+    const d = addDays(monday, i);
+    const ds = toISO(d);
+    const list = tasksForDate(ds);
+    const isToday = ds===todayStr();
+    html += `<div class="card card-sm week-col${isToday?' is-today':''}" data-date="${ds}">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div><span class="faint" style="text-transform:uppercase; font-size:0.66rem;">${WEEKDAYS[i]}</span><br><strong style="font-family:var(--font-mono);">${d.getDate()}</strong></div>
+        <button class="btn-icon" style="width:26px;height:26px; font-size:0.9rem;" data-add>+</button>
+      </div>
+      <div class="week-tasks">
+        ${list.length===0 ? `<p class="faint" style="font-size:0.76rem;">—</p>` : list.map(t => `
+          <div class="week-task" data-id="${t.id}">
+            <span data-toggle class="week-dot ${t.completedDates.includes(ds)?'done':''}"></span>
+            <span style="font-size:0.78rem; ${t.completedDates.includes(ds)?'text-decoration:line-through; color:var(--text-faint);':''}">${escapeHtml(t.title)}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+  container.querySelectorAll('.week-col').forEach(col => {
+    const ds = col.dataset.date;
+    col.querySelector('[data-add]').addEventListener('click', e => { e.stopPropagation(); openTaskModal(null, ds); });
+    col.querySelectorAll('.week-task').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector('[data-toggle]').addEventListener('click', e => { e.stopPropagation(); toggleTaskComplete(id, ds); });
+      row.addEventListener('click', () => { const t = state.tasks.find(x=>x.id===id); if(t) openTaskModal(t, ds); });
+    });
+  });
+}
+function renderMonthView(container, refDate){
+  const year = refDate.getFullYear(), month = refDate.getMonth();
+  const start = mondayOf(new Date(year, month, 1));
+  let html = `<div class="month-grid-head">${WEEKDAYS.map(w=>`<span>${w}</span>`).join('')}</div><div class="month-grid">`;
+  for(let i=0;i<42;i++){
+    const d = addDays(start, i);
+    const ds = toISO(d);
+    const inMonth = d.getMonth()===month;
+    const list = tasksForDate(ds);
+    const isToday = ds===todayStr();
+    const dots = list.slice(0,4).map(t => `<span class="mdot mdot-${t.priority}"></span>`).join('');
+    html += `<button class="month-cell${inMonth?'':' outside'}${isToday?' is-today':''}" data-date="${ds}">
+      <span class="mnum">${d.getDate()}</span>
+      ${list.length ? `<span class="mdots">${dots}${list.length>4?`<span class="mmore">+${list.length-4}</span>`:''}</span>` : ''}
+    </button>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+  container.querySelectorAll('.month-cell').forEach(c => {
+    c.addEventListener('click', () => { ui.taskCursor = c.dataset.date; ui.taskView='dia'; renderTareas(); });
+  });
+}
+function renderYearView(container, refDate){
+  const year = refDate.getFullYear();
+  let html = '<div class="year-grid">';
+  for(let m=0;m<12;m++){
+    const daysInMonth = new Date(year, m+1, 0).getDate();
+    let total=0, done=0;
+    for(let day=1; day<=daysInMonth; day++){
+      const ds = year+'-'+pad(m+1)+'-'+pad(day);
+      const list = tasksForDate(ds);
+      total += list.length;
+      done += list.filter(t => t.completedDates.includes(ds)).length;
+    }
+    const pct = total ? Math.round(done/total*100) : 0;
+    const isCurrentMonth = (year===new Date().getFullYear() && m===new Date().getMonth());
+    html += `<button class="year-cell${isCurrentMonth?' is-today':''}" data-month="${m}">
+      <strong>${MONTHS[m]}</strong>
+      <span class="faint" style="font-size:0.76rem;">${total ? total+' tareas · '+pct+'%' : 'sin tareas'}</span>
+      <div style="height:5px; border-radius:4px; background:var(--bg-soft); overflow:hidden; margin-top:8px;"><div style="height:100%; width:${pct}%; background:var(--accent-calm);"></div></div>
+    </button>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+  container.querySelectorAll('.year-cell').forEach(c => {
+    c.addEventListener('click', () => { const m = parseInt(c.dataset.month,10); ui.taskCursor = year+'-'+pad(m+1)+'-01'; ui.taskView='mes'; renderTareas(); });
+  });
+}
+function openTaskModal(existing, defaultDate){
+  const t = existing || {title:'', notes:'', date:defaultDate||todayStr(), time:'', priority:'media', energy:'medio', category:'Mente', recurrence:'none'};
+  const html = `
+    <div class="modal-head"><h3>${existing?'Editar tarea':'Nueva tarea'}</h3><button class="modal-close" data-close-modal aria-label="Cerrar">✕</button></div>
+    <form id="task-form">
+      <div class="field"><label for="tf-title">Título</label><input type="text" id="tf-title" required value="${escapeHtml(t.title)}" placeholder="¿Qué necesitas hacer?"></div>
+      <div class="field-row">
+        <div class="field"><label for="tf-date">Fecha</label><input type="date" id="tf-date" value="${t.date}"></div>
+        <div class="field"><label for="tf-time">Hora (opcional)</label><input type="time" id="tf-time" value="${t.time||''}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="tf-priority">Prioridad</label><select id="tf-priority">
+          ${['baja','media','alta'].map(p=>`<option value="${p}" ${t.priority===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}
+        </select></div>
+        <div class="field"><label for="tf-energy">Energía que requiere</label><select id="tf-energy">
+          ${['bajo','medio','alto'].map(p=>`<option value="${p}" ${t.energy===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}
+        </select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="tf-category">Categoría de recompensa</label><select id="tf-category">
+          ${REWARD_CATEGORIES.map(c=>`<option value="${c.key}" ${t.category===c.key?'selected':''}>${c.icon} ${c.label}</option>`).join('')}
+        </select></div>
+        <div class="field"><label for="tf-recurrence">Repetir</label><select id="tf-recurrence">
+          <option value="none" ${t.recurrence==='none'?'selected':''}>No se repite</option>
+          <option value="diaria" ${t.recurrence==='diaria'?'selected':''}>Cada día</option>
+          <option value="semanal" ${t.recurrence==='semanal'?'selected':''}>Cada semana</option>
+          <option value="mensual" ${t.recurrence==='mensual'?'selected':''}>Cada mes</option>
+        </select></div>
+      </div>
+      <p class="faint" id="tf-category-hint" style="margin-top:-10px; margin-bottom:14px;">Sugerida automáticamente según el título — cámbiala si no encaja. Al completar la tarea gana una moneda de esta categoría.</p>
+      <div class="field"><label for="tf-notes">Notas — divide la tarea en pasos si te ayuda</label><textarea id="tf-notes">${escapeHtml(t.notes||'')}</textarea></div>
+      <div style="display:flex; gap:10px; justify-content:space-between; margin-top:4px; flex-wrap:wrap;">
+        ${existing ? `<button type="button" class="btn btn-ghost btn-sm" data-delete style="color:var(--accent-rose);">Eliminar</button>` : '<span></span>'}
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+        </div>
+      </div>
+    </form>`;
+  openModal(html);
+  let categoryTouched = !!existing;
+  document.getElementById('tf-title').addEventListener('input', e => {
+    if(categoryTouched) return;
+    document.getElementById('tf-category').value = autoCategorize(e.target.value);
+  });
+  document.getElementById('tf-category').addEventListener('change', () => { categoryTouched = true; });
+  document.getElementById('task-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const data = {
+      title: document.getElementById('tf-title').value.trim(),
+      date: document.getElementById('tf-date').value || todayStr(),
+      time: document.getElementById('tf-time').value || null,
+      priority: document.getElementById('tf-priority').value,
+      energy: document.getElementById('tf-energy').value,
+      category: document.getElementById('tf-category').value,
+      recurrence: document.getElementById('tf-recurrence').value,
+      notes: document.getElementById('tf-notes').value.trim(),
+    };
+    if(!data.title) return;
+    if(existing){ Object.assign(existing, data); }
+    else{ state.tasks.push(Object.assign({id:uid(), completedDates:[], recurrenceEnd:null, createdAt:Date.now()}, data)); }
+    saveTasks(); closeModal(); rerender();
+    showToast('✓ Tarea guardada');
+  });
+  const delBtn = document.querySelector('[data-delete]');
+  if(delBtn) delBtn.addEventListener('click', () => {
+    state.tasks = state.tasks.filter(x => x.id !== existing.id);
+    saveTasks(); closeModal(); rerender();
+    showToast('Tarea eliminada');
+  });
+}
+
+/* ============================================================
+   ENFOQUE (Pomodoro / Hiperfoco / Personalizado)
+   ============================================================ */
+let focusTimer = { mode:'pomodoro', phase:'idle', running:false, startedAt:null, accumulated:0, targetSec:null, taskId:null, round:1, nextCheckInAt:null, interruptions:0 };
+let noiseState = { playing:false, source:null, gainNode:null, type:'white' };
+let sharedAudioCtx = null;
+function getAudioCtx(){ if(!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext||window.webkitAudioContext)(); return sharedAudioCtx; }
+
+function pendingTaskOptions(){
+  const today = todayStr();
+  return tasksForDate(today).filter(t => !t.completedDates.includes(today));
+}
+function renderEnfoque(){
+  const el = document.getElementById('view-enfoque');
+  el.innerHTML = `
+    <div class="card">
+      <span class="eyebrow">Enfoque</span>
+      <h3 class="section-title" style="margin-bottom:14px;">Elige tu forma de enfocarte hoy</h3>
+      <div class="chip-group" id="focus-mode-switch" style="margin-bottom:18px;">
+        <button class="chip${focusTimer.mode==='pomodoro'?' selected':''}" data-mode="pomodoro">Pomodoro</button>
+        <button class="chip${focusTimer.mode==='hiperfoco'?' selected':''}" data-mode="hiperfoco">Hiperfoco</button>
+        <button class="chip${focusTimer.mode==='personalizado'?' selected':''}" data-mode="personalizado">Personalizado</button>
+      </div>
+      <div id="focus-config"></div>
+      <div style="text-align:center; margin:22px 0 6px;">
+        <p class="faint" id="focus-phase-label" style="text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem; margin-bottom:8px;"></p>
+        <div class="timer-display" id="focus-display">00:00</div>
+        <p class="faint" id="focus-sub-label" style="margin-top:8px; min-height:1.1em;"></p>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap;" id="focus-controls"></div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Sonido de fondo</span>
+      <h3 class="section-title" style="margin-bottom:12px;">Ruido regulador</h3>
+      <p class="faint" style="margin-bottom:14px;">Ayuda a tapar estímulos auditivos que distraen o abruman.</p>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="noise-toggle">▶ Reproducir</button>
+        <div class="chip-group" id="noise-type">
+          <button class="chip selected" data-noise="white">Blanco</button>
+          <button class="chip" data-noise="brown">Marrón</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:130px;">
+          <span class="faint" style="font-size:0.75rem;">Vol</span>
+          <input type="range" id="noise-volume" min="0" max="100" value="35">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Tu enfoque</span>
+      <h3 class="section-title" style="margin-bottom:12px;">Últimos 7 días</h3>
+      <div id="focus-stats"></div>
+    </div>
+  `;
+  wireFocusMode();
+  renderFocusConfig();
+  renderFocusDisplay();
+  wireNoisePanel();
+  renderFocusStats();
+}
+function wireFocusMode(){
+  document.getElementById('focus-mode-switch').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if(!b) return;
+    if(focusTimer.phase!=='idle'){ showToast('Termina o detén la sesión actual antes de cambiar de modo.'); return; }
+    focusTimer.mode = b.dataset.mode;
+    renderEnfoque();
+  });
+}
+function renderFocusConfig(){
+  const box = document.getElementById('focus-config');
+  const idle = focusTimer.phase==='idle';
+  const tasks = pendingTaskOptions();
+  const taskSelect = `<div class="field"><label for="focus-task">Tarea vinculada (opcional)</label><select id="focus-task" ${!idle?'disabled':''}>
+    <option value="">— ninguna —</option>
+    ${tasks.map(t => `<option value="${t.id}" ${focusTimer.taskId===t.id?'selected':''}>${escapeHtml(t.title)}</option>`).join('')}
+  </select></div>`;
+  if(focusTimer.mode==='pomodoro'){
+    box.innerHTML = `<div class="field-row">
+      <div class="field"><label>Minutos de enfoque</label><input type="number" min="5" max="120" id="pf-focus" value="${state.settings.pomodoroFocus}" ${!idle?'disabled':''}></div>
+      <div class="field"><label>Minutos de descanso</label><input type="number" min="1" max="60" id="pf-break" value="${state.settings.pomodoroBreak}" ${!idle?'disabled':''}></div>
+    </div>${taskSelect}`;
+  } else if(focusTimer.mode==='hiperfoco'){
+    box.innerHTML = `<div class="field"><label>Avisarme suavemente cada (minutos)</label><input type="number" min="10" max="120" id="pf-checkin" value="${state.settings.hyperfocusCheckIn}" ${!idle?'disabled':''}></div>${taskSelect}
+      <p class="faint">En hiperfoco el tiempo corre sin límite fijo. De vez en cuando te preguntaremos, sin exigir nada, cómo va tu cuerpo.</p>`;
+  } else {
+    box.innerHTML = `<div class="field"><label>Duración (minutos)</label><input type="number" min="1" max="240" id="pf-duration" value="25" ${!idle?'disabled':''}></div>${taskSelect}`;
+  }
+  if(idle){
+    if(focusTimer.mode==='pomodoro'){
+      document.getElementById('pf-focus').addEventListener('change', e => { state.settings.pomodoroFocus = parseInt(e.target.value,10)||25; saveSettings(); renderFocusDisplay(); });
+      document.getElementById('pf-break').addEventListener('change', e => { state.settings.pomodoroBreak = parseInt(e.target.value,10)||5; saveSettings(); });
+    } else if(focusTimer.mode==='hiperfoco'){
+      document.getElementById('pf-checkin').addEventListener('change', e => { state.settings.hyperfocusCheckIn = parseInt(e.target.value,10)||45; saveSettings(); });
+    } else {
+      const durEl = document.getElementById('pf-duration');
+      if(durEl) durEl.addEventListener('change', renderFocusDisplay);
+    }
+    const taskSel = document.getElementById('focus-task');
+    if(taskSel) taskSel.addEventListener('change', e => { focusTimer.taskId = e.target.value || null; });
+  }
+}
+function focusElapsedSec(){
+  let sec = focusTimer.accumulated;
+  if(focusTimer.running && focusTimer.startedAt) sec += (Date.now()-focusTimer.startedAt)/1000;
+  return sec;
+}
+function renderFocusDisplay(){
+  const phaseLabel = document.getElementById('focus-phase-label');
+  if(!phaseLabel) return;
+  const display = document.getElementById('focus-display');
+  const sub = document.getElementById('focus-sub-label');
+  const controls = document.getElementById('focus-controls');
+  const elapsed = focusElapsedSec();
+  const linkedTitle = focusTimer.taskId ? ((state.tasks.find(t=>t.id===focusTimer.taskId)||{}).title || '') : '';
+
+  if(focusTimer.phase==='idle'){
+    phaseLabel.textContent = focusTimer.mode==='pomodoro' ? 'Listo para enfocarte' : focusTimer.mode==='hiperfoco' ? 'Listo para el hiperfoco' : 'Listo';
+    const durEl = document.getElementById('pf-duration');
+    display.textContent = focusTimer.mode==='pomodoro' ? mmss(state.settings.pomodoroFocus*60) : focusTimer.mode==='hiperfoco' ? '00:00' : mmss((durEl?parseInt(durEl.value,10)||25:25)*60);
+    sub.textContent = '';
+  } else if(focusTimer.mode==='pomodoro'){
+    const remaining = Math.max(0, focusTimer.targetSec-elapsed);
+    phaseLabel.textContent = (focusTimer.phase==='focus'?'Enfoque':'Descanso') + ' · ronda ' + focusTimer.round;
+    display.textContent = mmss(remaining);
+    sub.textContent = linkedTitle ? ('en: '+linkedTitle) : '';
+  } else if(focusTimer.mode==='hiperfoco'){
+    phaseLabel.textContent = 'Hiperfoco en curso';
+    display.textContent = mmss(elapsed);
+    const remainToCheckIn = focusTimer.nextCheckInAt ? Math.max(0,(focusTimer.nextCheckInAt-Date.now())/1000) : 0;
+    sub.textContent = 'próximo aviso en ' + mmss(remainToCheckIn) + (linkedTitle?(' · en: '+linkedTitle):'');
+  } else {
+    const remaining = Math.max(0, focusTimer.targetSec-elapsed);
+    phaseLabel.textContent = 'Enfoque personalizado';
+    display.textContent = mmss(remaining);
+    sub.textContent = linkedTitle ? ('en: '+linkedTitle) : '';
+  }
+  controls.innerHTML = focusTimer.phase==='idle'
+    ? `<button class="btn btn-focus" id="fc-start">▶ Iniciar</button>`
+    : `<button class="btn btn-ghost" id="fc-pauseresume">${focusTimer.running?'⏸ Pausar':'▶ Reanudar'}</button><button class="btn btn-ghost" id="fc-stop" style="color:var(--accent-rose);">■ Terminar</button>`;
+  if(focusTimer.phase==='idle') document.getElementById('fc-start').addEventListener('click', startFocusSession);
+  else {
+    document.getElementById('fc-pauseresume').addEventListener('click', toggleFocusPause);
+    document.getElementById('fc-stop').addEventListener('click', () => endFocusSession(false));
+  }
+}
+function startFocusSession(){
+  const taskSel = document.getElementById('focus-task');
+  focusTimer.taskId = taskSel ? (taskSel.value||null) : null;
+  focusTimer.accumulated = 0; focusTimer.running = true; focusTimer.startedAt = Date.now(); focusTimer.interruptions = 0;
+  if(focusTimer.mode==='pomodoro'){
+    focusTimer.phase='focus'; focusTimer.targetSec = state.settings.pomodoroFocus*60; focusTimer.round=1;
+  } else if(focusTimer.mode==='hiperfoco'){
+    focusTimer.phase='running'; focusTimer.targetSec=null;
+    focusTimer.nextCheckInAt = Date.now() + state.settings.hyperfocusCheckIn*60000;
+  } else {
+    const dur = parseInt(document.getElementById('pf-duration').value,10) || 25;
+    focusTimer.phase='running'; focusTimer.targetSec = dur*60;
+  }
+  renderFocusConfig(); renderFocusDisplay();
+}
+function toggleFocusPause(){
+  if(focusTimer.running){ focusTimer.accumulated = focusElapsedSec(); focusTimer.running=false; focusTimer.startedAt=null; }
+  else { focusTimer.running=true; focusTimer.startedAt=Date.now(); }
+  renderFocusDisplay();
+}
+function endFocusSession(completed){
+  const elapsedMin = Math.round(focusElapsedSec()/60);
+  if(elapsedMin>0){
+    state.focusSessions.push({id:uid(), date:todayStr(), mode:focusTimer.mode, minutes:elapsedMin, taskId:focusTimer.taskId, completed:!!completed, interruptions:focusTimer.interruptions||0, at:Date.now()});
+    saveFocus();
+  }
+  focusTimer = { mode:focusTimer.mode, phase:'idle', running:false, startedAt:null, accumulated:0, targetSec:null, taskId:null, round:1, nextCheckInAt:null, interruptions:0 };
+  renderFocusConfig(); renderFocusDisplay(); renderFocusStats();
+  if(elapsedMin>0) showToast(`Sesión guardada — ${elapsedMin} min de enfoque. 🌿`);
+}
+function showHyperfocusCheckIn(){
+  openModal(`<div style="text-align:center; padding:6px 4px;">
+    <p style="font-size:1.7rem; margin-bottom:4px;">🌙</p>
+    <h3 style="margin-bottom:8px;">Llevas ${mmss(focusElapsedSec())} en hiperfoco</h3>
+    <p class="muted" style="margin-bottom:16px;">Sin salir de tu enfoque — solo una revisión rápida de tu cuerpo.</p>
+    <div class="chip-group" style="justify-content:center; margin-bottom:16px;" id="hf-chips">
+      <button class="chip" data-chip="agua">💧 Tomé agua</button>
+      <button class="chip" data-chip="estire">🧍 Me estiré</button>
+      <button class="chip" data-chip="comi">🍎 Comí algo</button>
+      <button class="chip" data-chip="bien">👍 Todo bien</button>
+    </div>
+    <button class="btn btn-focus btn-sm" data-close-modal>Seguir en hiperfoco</button>
+  </div>`);
+  document.getElementById('hf-chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-chip]'); if(b) b.classList.toggle('selected');
+  });
+}
+function playChime(){
+  try{
+    const ctx = getAudioCtx(); const now = ctx.currentTime;
+    [523.25, 659.25].forEach((freq,i) => {
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type='sine'; osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0, now+i*0.14);
+      gain.gain.linearRampToValueAtTime(0.08, now+i*0.14+0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now+i*0.14+0.9);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now+i*0.14); osc.stop(now+i*0.14+0.95);
+    });
+  }catch(e){}
+}
+function focusTick(){
+  if(focusTimer.phase!=='idle' && focusTimer.running){
+    const elapsed = focusElapsedSec();
+    if(focusTimer.mode==='pomodoro' && focusTimer.targetSec!=null && elapsed>=focusTimer.targetSec){
+      playChime();
+      if(focusTimer.phase==='focus'){
+        state.focusSessions.push({id:uid(), date:todayStr(), mode:'pomodoro', minutes:state.settings.pomodoroFocus, taskId:focusTimer.taskId, completed:true, interruptions:focusTimer.interruptions||0, at:Date.now()});
+        saveFocus();
+        showToast('🌿 Ronda de enfoque completa. ¿Vamos al descanso?', {persistent:true});
+        focusTimer.phase='break'; focusTimer.targetSec=state.settings.pomodoroBreak*60; focusTimer.accumulated=0; focusTimer.startedAt=Date.now();
+      } else {
+        showToast('☀️ Descanso terminado. Retoma cuando quieras.', {persistent:true});
+        focusTimer.phase='focus'; focusTimer.targetSec=state.settings.pomodoroFocus*60; focusTimer.accumulated=0; focusTimer.startedAt=Date.now(); focusTimer.round += 1;
+      }
+    } else if(focusTimer.mode==='personalizado' && focusTimer.targetSec!=null && elapsed>=focusTimer.targetSec){
+      playChime();
+      showToast('⏰ Tiempo cumplido.', {persistent:true});
+      endFocusSession(true);
+    } else if(focusTimer.mode==='hiperfoco' && focusTimer.nextCheckInAt && Date.now()>=focusTimer.nextCheckInAt){
+      if(document.hidden){
+        notifyUser('Hiperfoco en curso 🌙', 'Llevas '+mmss(elapsed)+' — cuando puedas, revisa tu cuerpo un momento.', 'hiperfoco-checkin');
+      } else {
+        showHyperfocusCheckIn();
+      }
+      focusTimer.nextCheckInAt = Date.now() + state.settings.hyperfocusCheckIn*60000;
+    }
+  }
+  if(ui.activeTab==='enfoque') renderFocusDisplay();
+}
+function makeNoiseBuffer(ctx, type){
+  const bufferSize = 2*ctx.sampleRate;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  if(type==='white'){ for(let i=0;i<bufferSize;i++) data[i] = Math.random()*2-1; }
+  else { let last=0; for(let i=0;i<bufferSize;i++){ const white=Math.random()*2-1; last=(last+0.02*white)/1.02; data[i]=last*3.5; } }
+  return buffer;
+}
+function toggleNoise(){
+  const ctx = getAudioCtx();
+  if(noiseState.playing){
+    if(noiseState.source){ try{ noiseState.source.stop(); }catch(e){} }
+    noiseState.playing = false;
+  } else {
+    const buffer = makeNoiseBuffer(ctx, noiseState.type);
+    const src = ctx.createBufferSource(); src.buffer=buffer; src.loop=true;
+    const volEl = document.getElementById('noise-volume');
+    const gain = ctx.createGain(); gain.gain.value = ((volEl?parseInt(volEl.value,10):35)/100)*0.5;
+    src.connect(gain); gain.connect(ctx.destination); src.start();
+    noiseState.source = src; noiseState.gainNode = gain; noiseState.playing = true;
+  }
+  const btn = document.getElementById('noise-toggle');
+  if(btn) btn.textContent = noiseState.playing ? '⏸ Detener' : '▶ Reproducir';
+}
+function wireNoisePanel(){
+  document.getElementById('noise-toggle').addEventListener('click', toggleNoise);
+  document.getElementById('noise-type').addEventListener('click', e => {
+    const b = e.target.closest('[data-noise]'); if(!b) return;
+    document.querySelectorAll('#noise-type .chip').forEach(c => c.classList.remove('selected'));
+    b.classList.add('selected');
+    const wasPlaying = noiseState.playing;
+    noiseState.type = b.dataset.noise;
+    if(wasPlaying){ toggleNoise(); toggleNoise(); }
+  });
+  document.getElementById('noise-volume').addEventListener('input', e => {
+    if(noiseState.gainNode) noiseState.gainNode.gain.value = (parseInt(e.target.value,10)/100)*0.5;
+  });
+}
+function renderFocusStats(){
+  const box = document.getElementById('focus-stats');
+  if(!box) return;
+  const days = []; for(let i=6;i>=0;i--) days.push(toISO(addDays(new Date(),-i)));
+  const totals = days.map(ds => state.focusSessions.filter(s => s.date===ds).reduce((a,s) => a+s.minutes, 0));
+  const max = Math.max(1, ...totals);
+  const todayTotal = totals[totals.length-1];
+  const todayCount = state.focusSessions.filter(s => s.date===todayStr()).length;
+  box.innerHTML = `
+    <p class="faint" style="margin-bottom:14px;">Hoy: <strong style="color:var(--text);">${todayTotal} min</strong> en ${todayCount} sesión(es)</p>
+    <div style="display:flex; align-items:flex-end; gap:8px; height:90px;">
+      ${totals.map((t,i) => `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px;">
+        <div style="width:100%; max-width:26px; height:${Math.max(3,(t/max)*70)}px; background:var(--accent-focus); border-radius:5px 5px 2px 2px;"></div>
+        <span class="faint" style="font-size:0.62rem;">${WEEKDAYS[(parseDate(days[i]).getDay()+6)%7]}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+/* ============================================================
+   ESPACIO EMOCIONAL
+   ============================================================ */
+function renderEmocional(){
+  const el = document.getElementById('view-emocional');
+  el.innerHTML = `
+    <div class="card">
+      <span class="eyebrow">Espacio emocional</span>
+      <h3 class="section-title" style="margin-bottom:6px;">¿Cómo te sientes ahora?</h3>
+      <p class="faint" style="margin-bottom:16px;">Nombrar lo que sientes, con precisión, ya es un ejercicio de regulación en sí mismo.</p>
+      <div id="emo-picker"></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Esta semana</span>
+      <h3 class="section-title" style="margin-bottom:12px;">Lo que más ha aparecido</h3>
+      <div id="emo-weekly"></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Historial</span>
+      <h3 class="section-title" style="margin-bottom:12px;">Tus registros</h3>
+      <div id="emo-history"></div>
+    </div>
+  `;
+  renderEmoPicker(); renderEmoWeekly(); renderEmoHistory();
+}
+function renderEmoPicker(){
+  const box = document.getElementById('emo-picker');
+  const d = ui.emoDraft;
+  let html = `<div class="chip-group" id="emo-primary-group">
+    ${EMOTIONS.map(e => `<button class="chip${d.primary===e.key?' selected':''}" data-primary="${e.key}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${e.color};margin-right:6px;"></span>${e.label}</button>`).join('')}
+  </div>`;
+  if(d.primary){
+    const emo = EMOTIONS.find(e => e.key===d.primary);
+    html += `
+    <div style="margin-top:18px;">
+      <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">¿Alguna de estas se ajusta más?</label>
+      <div class="chip-group" id="emo-nuance-group">
+        ${emo.nuances.map(n => `<button class="chip${d.nuance===n?' selected':''}" data-nuance="${n}">${n}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field" style="margin-top:18px;">
+      <label>Intensidad: <strong id="emo-intensity-val">${d.intensity}</strong>/10</label>
+      <input type="range" id="emo-intensity" min="0" max="10" value="${d.intensity}">
+    </div>
+    <div style="margin-top:6px;">
+      <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">¿Dónde lo sientes en el cuerpo? (opcional)</label>
+      <div class="chip-group" id="emo-body-group">
+        ${BODY_TAGS.map(b => `<button class="chip${d.body.includes(b)?' selected':''}" data-body="${b}">${b}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px;">
+      <label for="emo-note">¿Qué pasó? (opcional)</label>
+      <textarea id="emo-note" placeholder="Sin presión — solo si te ayuda a soltarlo.">${escapeHtml(d.note)}</textarea>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:6px;">
+      <button class="btn btn-ghost btn-sm" id="emo-cancel">Cambiar emoción</button>
+      <button class="btn btn-emotion btn-sm" id="emo-save">Guardar registro</button>
+    </div>`;
+  }
+  box.innerHTML = html;
+  document.getElementById('emo-primary-group').addEventListener('click', e => {
+    const b = e.target.closest('[data-primary]'); if(!b) return;
+    d.primary = b.dataset.primary; d.nuance = null; renderEmoPicker();
+  });
+  if(d.primary){
+    document.getElementById('emo-nuance-group').addEventListener('click', e => {
+      const b = e.target.closest('[data-nuance]'); if(!b) return;
+      d.nuance = (d.nuance===b.dataset.nuance) ? null : b.dataset.nuance; renderEmoPicker();
+    });
+    document.getElementById('emo-intensity').addEventListener('input', e => {
+      d.intensity = parseInt(e.target.value,10); document.getElementById('emo-intensity-val').textContent = d.intensity;
+    });
+    document.getElementById('emo-body-group').addEventListener('click', e => {
+      const b = e.target.closest('[data-body]'); if(!b) return;
+      const tag = b.dataset.body; const i = d.body.indexOf(tag);
+      if(i>=0) d.body.splice(i,1); else d.body.push(tag);
+      renderEmoPicker();
+    });
+    document.getElementById('emo-note').addEventListener('input', e => { d.note = e.target.value; });
+    document.getElementById('emo-cancel').addEventListener('click', () => { ui.emoDraft = {primary:null,nuance:null,intensity:5,body:[],note:''}; renderEmoPicker(); });
+    document.getElementById('emo-save').addEventListener('click', saveEmoEntry);
+  }
+}
+function saveEmoEntry(){
+  const d = ui.emoDraft; if(!d.primary) return;
+  const emo = EMOTIONS.find(e => e.key===d.primary);
+  const now = new Date();
+  const entry = {id:uid(), date:todayStr(), time:pad(now.getHours())+':'+pad(now.getMinutes()), primary:d.primary, primaryLabel:emo.label, nuance:d.nuance, intensity:d.intensity, body:[...d.body], note:d.note, createdAt:Date.now()};
+  state.moodLog.unshift(entry);
+  saveMood();
+  ui.emoDraft = {primary:null, nuance:null, intensity:5, body:[], note:''};
+  renderEmoPicker(); renderEmoWeekly(); renderEmoHistory();
+  showSuggestionAfterSave(entry);
+}
+function showSuggestionAfterSave(entry){
+  const ids = EMOTION_SUGGESTIONS[entry.primary] || [];
+  const techs = ids.map(findTech).filter(Boolean);
+  let body = `<p class="muted" style="margin-bottom:14px;">Registro guardado. Gracias por tomarte el momento de nombrarlo.</p>`;
+  if(techs.length){
+    body += `<p style="font-weight:700; margin-bottom:10px;">Podría ayudarte ahora:</p>` + techs.map(t => `
+      <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:flex-start; margin-bottom:8px;" data-close-modal data-goto-tab="regulacion" data-highlight="${t.id}">${t.title} →</button>
+    `).join('');
+  }
+  openModal(`<div style="text-align:center; padding:6px 4px;"><p style="font-size:1.6rem;">🫧</p>${body}<button class="btn btn-emotion btn-sm" data-close-modal style="margin-top:6px;">Cerrar</button></div>`);
+}
+function renderEmoWeekly(){
+  const box = document.getElementById('emo-weekly'); if(!box) return;
+  const cutoff = toISO(addDays(new Date(), -6));
+  const recent = state.moodLog.filter(e => e.date >= cutoff);
+  if(recent.length===0){ box.innerHTML = `<p class="faint">Aún no hay registros esta semana.</p>`; return; }
+  const counts = {};
+  recent.forEach(e => { counts[e.primary] = (counts[e.primary]||0)+1; });
+  const arr = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = arr[0][1];
+  box.innerHTML = arr.map(([key,count]) => {
+    const emo = EMOTIONS.find(e => e.key===key);
+    return `<div style="margin-bottom:11px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;"><span style="font-weight:700;">${emo?emo.label:key}</span><span class="muted">${count}×</span></div>
+      <div style="height:7px; border-radius:6px; background:var(--bg-soft); overflow:hidden;"><div style="height:100%; width:${(count/max)*100}%; background:${emo?emo.color:'var(--accent-emotion)'};"></div></div>
+    </div>`;
+  }).join('');
+}
+function renderEmoHistory(){
+  const box = document.getElementById('emo-history'); if(!box) return;
+  if(state.moodLog.length===0){ box.innerHTML = `<p class="faint">Todavía no has guardado ningún registro.</p>`; return; }
+  const list = state.moodLog.slice(0, ui.emoHistoryCount);
+  box.innerHTML = list.map(e => {
+    const emo = EMOTIONS.find(x => x.key===e.primary);
+    return `<div style="padding:12px 0; border-bottom:1px solid var(--border-soft);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="width:9px;height:9px;border-radius:50%; background:${emo?emo.color:'var(--accent-emotion)'}; flex-shrink:0;"></span>
+          <strong>${e.primaryLabel}${e.nuance?' · '+e.nuance:''}</strong>
+        </div>
+        <span class="faint" style="font-family:var(--font-mono); font-size:0.72rem;">${fmtShort(parseDate(e.date))} · ${e.time}</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:7px; flex-wrap:wrap;">
+        <div style="height:5px; border-radius:4px; background:var(--bg-soft); overflow:hidden; width:110px;"><div style="height:100%; width:${e.intensity*10}%; background:${emo?emo.color:'var(--accent-emotion)'};"></div></div>
+        <span class="faint" style="font-size:0.72rem;">${e.intensity}/10</span>
+        ${e.body && e.body.length ? `<span class="faint" style="font-size:0.72rem;">· ${e.body.join(', ')}</span>` : ''}
+      </div>
+      ${e.note ? `<p class="faint" style="margin-top:7px; font-size:0.85rem;">"${escapeHtml(e.note)}"</p>` : ''}
+    </div>`;
+  }).join('');
+  if(state.moodLog.length > ui.emoHistoryCount){
+    box.innerHTML += `<button class="btn btn-ghost btn-sm" id="emo-more" style="margin-top:10px;">Mostrar más</button>`;
+    document.getElementById('emo-more').addEventListener('click', () => { ui.emoHistoryCount += 10; renderEmoHistory(); });
+  }
+}
+
+/* ============================================================
+   REGULACIÓN
+   ============================================================ */
+let breathingRunner = null;
+let groundingProgress = {};
+const GROUNDING_STEPS = [
+  {sense:'Ves', count:5, verb:'cosas que puedes ver'},
+  {sense:'Tocas', count:4, verb:'cosas que puedes tocar'},
+  {sense:'Oyes', count:3, verb:'sonidos que puedes oír'},
+  {sense:'Hueles', count:2, verb:'cosas que puedes oler'},
+  {sense:'Saboreas', count:1, verb:'cosa que puedes saborear o notar en tu boca'},
+];
+function renderRegulacion(){
+  const el = document.getElementById('view-regulacion');
+  el.innerHTML = `
+    <div class="card">
+      <span class="eyebrow">Regulación</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Herramientas para momentos difíciles</h3>
+      <p class="faint">Elige lo que tenga sentido ahora mismo. No necesitas usarlas todas, ni en orden.</p>
+    </div>
+    ${TECHNIQUES.map(group => `
+      <div style="margin:22px 4px 10px;">
+        <h4 style="font-size:1rem;">${group.cat}</h4>
+        <p class="faint" style="margin-top:3px; margin-bottom:10px;">${group.catNote}</p>
+      </div>
+      ${group.items.map(item => techCardHTML(item)).join('')}
+    `).join('')}
+  `;
+  wireTechCards();
+}
+function techCardHTML(item){
+  return `<div class="card card-sm tech-card" data-tech-card="${item.id}">
+    <button class="tech-head" data-toggle-tech="${item.id}">
+      <span>
+        <strong style="display:block;">${item.title}</strong>
+        <span class="faint" style="font-size:0.82rem;">${item.desc}</span>
+      </span>
+      <span class="tech-chevron">⌄</span>
+    </button>
+    <div class="tech-body" id="tech-body-${item.id}"></div>
+  </div>`;
+}
+function wireTechCards(){
+  document.querySelectorAll('[data-toggle-tech]').forEach(btn => {
+    btn.addEventListener('click', () => expandTech(btn.dataset.toggleTech));
+  });
+}
+function expandTech(id, forceOpen){
+  const body = document.getElementById('tech-body-'+id);
+  const card = document.querySelector(`[data-tech-card="${id}"]`);
+  if(!body) return;
+  const isOpen = body.classList.contains('open');
+  const willOpen = forceOpen ? true : !isOpen;
+  stopBreathing();
+  if(!willOpen){
+    body.classList.remove('open'); body.innerHTML='';
+    if(card) card.querySelector('.tech-chevron').style.transform='rotate(0deg)';
+    return;
+  }
+  if(card) card.querySelector('.tech-chevron').style.transform='rotate(180deg)';
+  const item = findTech(id);
+  body.classList.add('open');
+  if(item.guided==='breathing'){ body.innerHTML = breathingToolHTML(item); wireBreathingTool(item); }
+  else if(item.guided==='grounding'){ body.innerHTML = groundingToolHTML(); wireGroundingTool(); }
+  else if(item.link){ body.innerHTML = `<button class="btn btn-ghost btn-sm" data-goto-tab="${item.link.tab}">${item.link.label} →</button>`; }
+  else if(item.steps){ body.innerHTML = `<ol class="tech-steps">${item.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`; }
+}
+function breathingToolHTML(item){
+  const p = item.pattern;
+  return `<div style="text-align:center;">
+    <div class="breath-wrap" style="width:150px; height:150px; margin:8px auto 16px;">
+      <div class="breath-guide-ring" id="bg-ring">
+        <div>
+          <div id="bg-phase" style="font-weight:700; font-size:0.92rem;">Presiona empezar</div>
+          <div id="bg-count" style="font-family:var(--font-mono); font-size:1.5rem; margin-top:3px;">--</div>
+        </div>
+      </div>
+    </div>
+    <p class="faint" style="margin-bottom:14px;">Inhala ${p.inhale}s${p.hold1?` · sostén ${p.hold1}s`:''} · exhala ${p.exhale}s${p.hold2?` · sostén ${p.hold2}s`:''}</p>
+    <button class="btn btn-sm" id="bg-start" style="background:var(--accent-calm); color:#12281E;">Empezar</button>
+    <button class="btn btn-ghost btn-sm" id="bg-stop" style="display:none;">Detener</button>
+  </div>`;
+}
+function wireBreathingTool(item){
+  document.getElementById('bg-start').addEventListener('click', () => startBreathing(item.pattern));
+  document.getElementById('bg-stop').addEventListener('click', stopBreathing);
+}
+function stopBreathing(){
+  if(breathingRunner){ clearInterval(breathingRunner); breathingRunner=null; }
+  const phaseEl = document.getElementById('bg-phase'), countEl = document.getElementById('bg-count'), ring = document.getElementById('bg-ring');
+  if(phaseEl) phaseEl.textContent = 'Presiona empezar';
+  if(countEl) countEl.textContent = '--';
+  if(ring) ring.style.transform = 'scale(1)';
+  const startBtn = document.getElementById('bg-start'), stopBtn = document.getElementById('bg-stop');
+  if(startBtn) startBtn.style.display = 'inline-flex';
+  if(stopBtn) stopBtn.style.display = 'none';
+}
+function startBreathing(pattern){
+  stopBreathing();
+  const phases = [
+    {name:'Inhala', sec:pattern.inhale, scale:1.32},
+    {name:'Sostén', sec:pattern.hold1, scale:1.32},
+    {name:'Exhala', sec:pattern.exhale, scale:0.86},
+    {name:'Sostén', sec:pattern.hold2, scale:0.86},
+  ].filter(p => p.sec>0);
+  let phaseIdx = 0, secLeft = phases[0].sec;
+  const ring = document.getElementById('bg-ring'), phaseEl = document.getElementById('bg-phase'), countEl = document.getElementById('bg-count');
+  document.getElementById('bg-start').style.display = 'none';
+  document.getElementById('bg-stop').style.display = 'inline-flex';
+  function applyPhase(){
+    phaseEl.textContent = phases[phaseIdx].name;
+    countEl.textContent = secLeft;
+    if(ring){ ring.style.transitionDuration = phases[phaseIdx].sec+'s'; if(state.settings.motion!=='reduced') ring.style.transform = 'scale('+phases[phaseIdx].scale+')'; }
+  }
+  applyPhase();
+  breathingRunner = setInterval(() => {
+    secLeft--;
+    if(secLeft<=0){ phaseIdx=(phaseIdx+1)%phases.length; secLeft=phases[phaseIdx].sec; applyPhase(); }
+    else countEl.textContent = secLeft;
+  }, 1000);
+}
+function groundingToolHTML(){
+  return `<p class="faint" style="margin-bottom:14px;">Toca cada vez que identifiques algo, a tu ritmo.</p><div id="grounding-steps"></div>`;
+}
+function wireGroundingTool(){
+  groundingProgress = {}; GROUNDING_STEPS.forEach((s,i) => groundingProgress[i]=0);
+  renderGroundingSteps();
+}
+function renderGroundingSteps(){
+  const box = document.getElementById('grounding-steps'); if(!box) return;
+  const allDone = GROUNDING_STEPS.every((s,i) => (groundingProgress[i]||0) >= s.count);
+  box.innerHTML = GROUNDING_STEPS.map((s,i) => {
+    const done = groundingProgress[i]||0, complete = done>=s.count;
+    return `<div style="margin-bottom:14px; ${complete?'opacity:0.5;':''}">
+      <p style="font-weight:700; margin-bottom:7px; font-size:0.9rem;">${s.sense} ${s.count} ${s.verb}</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${Array.from({length:s.count}).map((_,j) => `<button class="ground-dot ${j<done?'filled':''}" data-step="${i}" data-idx="${j}"></button>`).join('')}
+      </div>
+    </div>`;
+  }).join('') + (allDone ? `<p style="text-align:center; margin-top:6px; font-weight:700; color:var(--accent-calm);">✓ De vuelta al presente.</p>` : '');
+  box.querySelectorAll('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      groundingProgress[parseInt(btn.dataset.step,10)] = parseInt(btn.dataset.idx,10)+1;
+      renderGroundingSteps();
+    });
+  });
+}
+
+/* ============================================================
+   RECOMPENSAS
+   ============================================================ */
+function canAfford(cost){
+  return Object.entries(cost).every(([k,v]) => (state.coins[k]||0) >= v);
+}
+function renderRecompensas(){
+  const el = document.getElementById('view-recompensas');
+  el.innerHTML = `
+    <div class="card">
+      <span class="eyebrow">Tu monedero</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Monedas ganadas</h3>
+      <p class="faint" style="margin-bottom:14px;">Cada tarea completada da una moneda de su categoría. Combínalas para desbloquear medallas.</p>
+      <div class="coin-grid" id="coin-wallet"></div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Medallero</span>
+      <h3 class="section-title" style="margin-bottom:4px;">Tus medallas</h3>
+      <p class="faint" style="margin-bottom:14px;" id="medal-progress-label"></p>
+      <div id="earned-medals"></div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Canjear</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Catálogo de medallas</h3>
+      <p class="faint" style="margin-bottom:16px;">A corto plazo son una sola categoría; a medio y largo plazo combinan varias.</p>
+      <div class="chip-group" id="medal-tier-filter" style="margin-bottom:16px;">
+        <button class="chip${ui.medalTier==='all'?' selected':''}" data-tier="all">Todas</button>
+        <button class="chip${ui.medalTier==='corto'?' selected':''}" data-tier="corto">Corto plazo</button>
+        <button class="chip${ui.medalTier==='medio'?' selected':''}" data-tier="medio">Medio plazo</button>
+        <button class="chip${ui.medalTier==='largo'?' selected':''}" data-tier="largo">Largo plazo</button>
+      </div>
+      <div id="medal-catalog"></div>
+    </div>
+  `;
+  renderCoinWallet();
+  renderEarnedMedals();
+  document.getElementById('medal-tier-filter').addEventListener('click', e => {
+    const b = e.target.closest('[data-tier]'); if(!b) return;
+    ui.medalTier = b.dataset.tier;
+    document.querySelectorAll('#medal-tier-filter .chip').forEach(c => c.classList.remove('selected'));
+    b.classList.add('selected');
+    renderMedalCatalog();
+  });
+  renderMedalCatalog();
+}
+function renderCoinWallet(){
+  const box = document.getElementById('coin-wallet'); if(!box) return;
+  box.innerHTML = REWARD_CATEGORIES.map(c => `
+    <div class="coin-card">
+      <span style="font-size:1.7rem;">${c.icon}</span>
+      <strong style="font-family:var(--font-mono); font-size:1.25rem;">${state.coins[c.key]||0}</strong>
+      <span class="faint" style="font-size:0.74rem;">${c.label}</span>
+    </div>
+  `).join('');
+}
+function renderEarnedMedals(){
+  const box = document.getElementById('earned-medals'); if(!box) return;
+  const label = document.getElementById('medal-progress-label');
+  if(label) label.textContent = `${state.earnedMedals.length} de ${MEDALS.length} desbloqueadas`;
+  if(state.earnedMedals.length===0){ box.innerHTML = `<p class="faint">Aún no tienes medallas — completa tareas para empezar a ganarlas.</p>`; return; }
+  const sorted = [...state.earnedMedals].sort((a,b) => b.earnedAt-a.earnedAt);
+  box.innerHTML = `<div class="medal-grid">` + sorted.map(em => {
+    const m = MEDALS.find(x => x.id===em.medalId); if(!m) return '';
+    return `<div class="medal-earned" title="${escapeHtml(m.desc)}">
+      <span style="font-size:1.8rem;">${m.icon}</span>
+      <strong style="font-size:0.76rem; text-align:center;">${m.title}</strong>
+      <span class="faint" style="font-size:0.63rem; text-transform:uppercase;">${m.franchise}</span>
+    </div>`;
+  }).join('') + `</div>`;
+}
+function renderMedalCatalog(){
+  const box = document.getElementById('medal-catalog'); if(!box) return;
+  const list = ui.medalTier==='all' ? MEDALS : MEDALS.filter(m => m.tier===ui.medalTier);
+  box.innerHTML = list.map(m => {
+    const earned = state.earnedMedals.some(e => e.medalId===m.id);
+    const afford = canAfford(m.cost);
+    const costHtml = Object.entries(m.cost).map(([k,v]) => {
+      const c = REWARD_CATEGORY_MAP[k]; const have = state.coins[k]||0;
+      return `<span class="cost-chip${have>=v?' ok':''}">${c.icon} ${have}/${v}</span>`;
+    }).join('');
+    return `<div class="card card-sm medal-card${earned?' earned':''}">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <span style="font-size:1.9rem; flex-shrink:0;">${m.icon}</span>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
+            <strong>${m.title}</strong>
+            <span class="faint" style="font-size:0.66rem; text-transform:uppercase; letter-spacing:0.04em;">${m.franchise}</span>
+          </div>
+          <p class="faint" style="margin-top:4px; font-size:0.85rem;">${m.desc}</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">${costHtml}</div>
+        </div>
+      </div>
+      <div style="margin-top:12px; text-align:right;">
+        ${earned
+          ? `<span class="pill pill-baja">Desbloqueada ✓</span>`
+          : `<button class="btn btn-sm${afford?'':' btn-ghost'}" ${afford?'':'disabled'} data-redeem="${m.id}" style="${afford?'background:var(--accent-focus); color:#2E1D05;':''}">Canjear</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-redeem]').forEach(btn => btn.addEventListener('click', () => redeemMedal(btn.dataset.redeem)));
+}
+function redeemMedal(id){
+  const medal = MEDALS.find(m => m.id===id); if(!medal) return;
+  if(state.earnedMedals.some(e => e.medalId===id)) return;
+  if(!canAfford(medal.cost)) return;
+  Object.entries(medal.cost).forEach(([k,v]) => { state.coins[k] -= v; });
+  state.earnedMedals.push({medalId:id, earnedAt:Date.now()});
+  saveRewards();
+  renderCoinWallet(); renderEarnedMedals(); renderMedalCatalog();
+  celebrateMedal(medal);
+}
+function celebrateMedal(medal){
+  openModal(`<div style="text-align:center; padding:10px 4px;">
+    <p style="font-size:2.4rem;">${medal.icon}</p>
+    <p class="eyebrow" style="margin-top:6px;">${medal.franchise} · medalla desbloqueada</p>
+    <h3 style="margin:6px 0 8px;">${medal.title}</h3>
+    <p class="muted" style="margin-bottom:18px;">${medal.desc}</p>
+    <button class="btn btn-focus btn-sm" data-close-modal>¡A seguir!</button>
+  </div>`);
+}
+
+/* ============================================================
+   AJUSTES
+   ============================================================ */
+function renderTtsVoiceOptions(){
+  const sel = document.getElementById('tts-voice-select'); if(!sel) return;
+  if(!('speechSynthesis' in window)){
+    sel.innerHTML = '<option>No disponible en este navegador</option>'; sel.disabled = true; return;
+  }
+  if(ttsVoices.length===0){
+    sel.innerHTML = '<option>Cargando voces…</option>';
+    setTimeout(() => { loadTtsVoices(); renderTtsVoiceOptions(); }, 400);
+    return;
+  }
+  const spanish = ttsVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  const list = spanish.length ? spanish : ttsVoices;
+  const current = pickSpanishVoice();
+  sel.innerHTML = list.map(v => `<option value="${escapeHtml(v.voiceURI)}" ${current && v.voiceURI===current.voiceURI ? 'selected':''}>${escapeHtml(v.name)} (${v.lang})${v.localService===false?' · voz de red':' · voz local'}</option>`).join('');
+  sel.onchange = () => { state.settings.ttsVoiceURI = sel.value; saveSettings(); };
+}
+function renderNotifStatus(){
+  const box = document.getElementById('notif-status'); if(!box) return;
+  if(!('Notification' in window)){
+    box.innerHTML = `<p class="faint">Este navegador no soporta notificaciones del sistema.</p>`;
+    return;
+  }
+  const perm = Notification.permission;
+  if(perm==='granted'){
+    box.innerHTML = `<span class="pill pill-baja">Activadas ✓</span>`;
+  } else if(perm==='denied'){
+    box.innerHTML = `<p class="faint">Las bloqueaste antes. Actívalas desde los ajustes de notificaciones de tu navegador o sistema para este sitio.</p>`;
+  } else {
+    box.innerHTML = `<button class="btn btn-focus btn-sm" id="notif-request">Activar notificaciones</button>
+      <p class="faint" style="margin-top:10px;">Si estás viendo esto dentro de Claude, es posible que el navegador bloquee este permiso por estar en una vista incrustada. Si no funciona aquí, funcionará al abrir el archivo directamente o instalarlo como app.</p>`;
+    const btn = document.getElementById('notif-request');
+    if(btn) btn.addEventListener('click', () => {
+      Notification.requestPermission().then(() => renderNotifStatus()).catch(() => renderNotifStatus());
+    });
+  }
+}
+function renderAjustes(){
+  const el = document.getElementById('view-ajustes');
+  const s = state.settings;
+  el.innerHTML = `
+    <div class="card">
+      <span class="eyebrow">Apariencia</span>
+      <h3 class="section-title" style="margin-bottom:14px;">Cómo se ve tu espacio</h3>
+      <div class="field">
+        <label>Tema</label>
+        <div class="chip-group" id="set-theme">
+          <button class="chip${s.theme==='dark'?' selected':''}" data-theme-choice="dark">Oscuro</button>
+          <button class="chip${s.theme==='light'?' selected':''}" data-theme-choice="light">Claro</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tamaño del texto</label>
+        <div class="chip-group" id="set-font">
+          <button class="chip${s.font==='normal'?' selected':''}" data-font-choice="normal">Normal</button>
+          <button class="chip${s.font==='grande'?' selected':''}" data-font-choice="grande">Grande</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Movimiento</label>
+        <div class="chip-group" id="set-motion">
+          <button class="chip${s.motion==='normal'?' selected':''}" data-motion-choice="normal">Normal</button>
+          <button class="chip${s.motion==='reduced'?' selected':''}" data-motion-choice="reduced">Reducido</button>
+        </div>
+        <p class="faint" style="margin-top:8px;">Reduce animaciones y transiciones si te resultan molestas o distractoras.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Resumen diario</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Voz del resumen de voz</h3>
+      <p class="faint" style="margin-bottom:14px;">La naturalidad depende de las voces instaladas en tu dispositivo, no de la app. Elige la que suene mejor para ti y pruébala.</p>
+      <div class="field">
+        <label for="tts-voice-select">Voz</label>
+        <select id="tts-voice-select"></select>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Velocidad: <strong id="tts-rate-val">${(state.settings.ttsRate||0.95).toFixed(2)}</strong>×</label>
+        <input type="range" id="tts-rate" min="0.7" max="1.2" step="0.05" value="${state.settings.ttsRate||0.95}">
+      </div>
+      <button class="btn btn-ghost btn-sm" id="tts-test">▶ Probar voz</button>
+      <p class="faint" style="margin-top:10px;">Consejo: si todas las voces disponibles suenan robóticas, revisa en los ajustes de tu teléfono (Accesibilidad → Texto a voz) que el motor "Google" esté seleccionado y con la voz de red descargada — suele sonar mucho más natural que la voz local por defecto.</p>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Recordatorios</span>
+      <h3 class="section-title" style="margin-bottom:12px;">Pausas de agua y movimiento</h3>
+      <div class="field" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <label style="margin-bottom:0;">Activar recordatorios</label>
+        <button class="btn btn-ghost btn-sm" id="set-reminders-toggle">${s.remindersOn?'Activado':'Desactivado'}</button>
+      </div>
+      <div class="field" style="margin-top:14px; ${s.remindersOn?'':'opacity:0.5;'}">
+        <label>Cada cuántos minutos</label>
+        <input type="number" min="10" max="180" id="set-reminder-interval" value="${s.reminderInterval}" ${s.remindersOn?'':'disabled'}>
+      </div>
+      <div class="field" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:0;">
+        <label style="margin-bottom:0;">Avisar a la hora exacta de cada tarea</label>
+        <button class="btn btn-ghost btn-sm" id="set-notif-tasks-toggle">${s.notifTasksOn?'Activado':'Desactivado'}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Notificaciones</span>
+      <h3 class="section-title" style="margin-bottom:10px;">Avisos del sistema operativo</h3>
+      <p class="faint" style="margin-bottom:12px;">Además del aviso dentro de la app, puedes activar notificaciones reales del sistema para tus recordatorios y tareas con hora, aunque tengas la app en segundo plano.</p>
+      <div id="notif-status"></div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Accesos rápidos y widgets</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Añadir tareas más rápido</h3>
+      <p class="faint" style="margin-bottom:10px;">Una vez instalada en tu pantalla de inicio (ver Ajustes → Convertir en app), mantén presionado el ícono de la app para ver 4 accesos directos: <strong>Nueva tarea</strong>, <strong>Iniciar enfoque</strong>, <strong>Cómo me siento</strong> y <strong>Resumen del día</strong>. Puedes arrastrar cualquiera fuera del menú para dejarlo como su propio ícono en la pantalla de inicio.</p>
+      <p class="faint">Sobre widgets reales (de pantalla de inicio o de bloqueo, con datos en vivo): tu Pixel 9a ya los soporta a nivel de sistema, pero requieren una app nativa de Android (código en Kotlin), algo distinto a esta app web — no es algo que se pueda agregar con unas líneas aquí. Detalles y alternativas en la guía "convertir-en-apk.md".</p>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Rutina diaria</span>
+      <h3 class="section-title" style="margin-bottom:10px;">Hábitos base sugeridos</h3>
+      <p class="faint" style="margin-bottom:14px;">Agua, lectura, movimiento y un par de pausas para la mente — pensados para arrancar una rutina simple. Se añadieron una vez de forma automática; si borraste alguno y lo quieres de vuelta, usa este botón.</p>
+      <button class="btn btn-ghost btn-sm" id="set-add-routine">Añadir tareas de rutina diaria</button>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Sincronización</span>
+      <h3 class="section-title" style="margin-bottom:6px;">Entre tu teléfono y tu tablet</h3>
+      ${HAS_CLOUD_STORAGE
+        ? `<span class="pill pill-baja" style="margin-bottom:10px; display:inline-block;">Guardado en tu cuenta ✓</span>
+           <p class="faint">Tus datos se guardan asociados a tu cuenta de Claude, no solo en este dispositivo. Si abres este mismo enlace desde otro dispositivo con la misma cuenta, deberías ver la misma información — tareas, monedas y medallas incluidas.</p>`
+        : `<span class="pill pill-media" style="margin-bottom:10px; display:inline-block;">Guardado solo en este dispositivo</span>
+           <p class="faint">Estás usando la app fuera de Claude (hosteada o instalada como app), así que tus datos se guardan localmente en este teléfono o tablet, no en una cuenta. No se sincronizan solos entre dispositivos distintos — cada instalación tiene su propia información.</p>`}
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Convertir en app</span>
+      <h3 class="section-title" style="margin-bottom:10px;">De este archivo a un .apk</h3>
+      <p class="faint" style="margin-bottom:10px;">Junto con este archivo te compartí manifest.json, service-worker.js y dos íconos, listos para ese paso. Guía completa y detallada en el archivo "convertir-en-apk.md" que te compartí junto con estos. Resumen rápido:</p>
+      <ol class="tech-steps" style="margin-bottom:4px;">
+        <li>Descarga los 5 archivos y renombra este HTML a <strong>index.html</strong>. Súbelos todos juntos a un hosting gratuito como GitHub Pages, Netlify o Vercel.</li>
+        <li>Abre esa URL en tu teléfono — el navegador debería ofrecer "Instalar app" o "Añadir a pantalla de inicio".</li>
+        <li>Entra a pwabuilder.com, pega tu URL, y genera el paquete Android — gratuito, sin programar.</li>
+        <li>Instala el .apk en tu teléfono (activa "Instalar apps de orígenes desconocidos" si te lo pide).</li>
+      </ol>
+      <p class="faint">Nota: una vez fuera de Claude, tus datos se guardan en el propio dispositivo (ver "Sincronización" arriba), no en tu cuenta.</p>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Tus datos</span>
+      <h3 class="section-title" style="margin-bottom:10px;">Privacidad</h3>
+      <p class="faint" style="margin-bottom:14px;">Tus tareas, registros emocionales y sesiones se guardan solo para ti — nadie más puede verlas.</p>
+      <button class="btn btn-ghost btn-sm" id="set-reset" style="color:var(--accent-rose); border-color:var(--accent-rose-soft);">Borrar todos mis datos</button>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <p class="faint">Espacio ND · una herramienta de autogestión, no un sustituto de diagnóstico ni de terapia profesional.</p>
+    </div>
+  `;
+  document.getElementById('set-theme').addEventListener('click', e => { const b=e.target.closest('[data-theme-choice]'); if(!b) return; s.theme=b.dataset.themeChoice; saveSettings(); applySettingsToDOM(); renderAjustes(); });
+  document.getElementById('set-font').addEventListener('click', e => { const b=e.target.closest('[data-font-choice]'); if(!b) return; s.font=b.dataset.fontChoice; saveSettings(); applySettingsToDOM(); renderAjustes(); });
+  document.getElementById('set-motion').addEventListener('click', e => { const b=e.target.closest('[data-motion-choice]'); if(!b) return; s.motion=b.dataset.motionChoice; saveSettings(); applySettingsToDOM(); renderAjustes(); });
+  document.getElementById('set-reminders-toggle').addEventListener('click', () => { s.remindersOn=!s.remindersOn; saveSettings(); scheduleReminder(); renderAjustes(); });
+  document.getElementById('set-reminder-interval').addEventListener('change', e => { s.reminderInterval = parseInt(e.target.value,10)||45; saveSettings(); scheduleReminder(); });
+  document.getElementById('set-notif-tasks-toggle').addEventListener('click', () => { s.notifTasksOn=!s.notifTasksOn; saveSettings(); renderAjustes(); });
+  document.getElementById('set-add-routine').addEventListener('click', addSuggestedRoutine);
+  renderNotifStatus();
+  document.getElementById('tts-rate').addEventListener('input', e => {
+    s.ttsRate = parseFloat(e.target.value);
+    document.getElementById('tts-rate-val').textContent = s.ttsRate.toFixed(2);
+    saveSettings();
+  });
+  document.getElementById('tts-test').addEventListener('click', () => {
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    speakLine('Hola. Así sonará tu resumen del día.', () => {});
+  });
+  renderTtsVoiceOptions();
+  document.getElementById('set-reset').addEventListener('click', () => {
+    if(confirm('Esto borrará todas tus tareas, registros emocionales y sesiones guardadas. ¿Quieres continuar?')){
+      state.tasks=[]; state.moodLog=[]; state.focusSessions=[];
+      saveTasks(); saveMood(); saveFocus();
+      showToast('Tus datos se borraron.'); rerender();
+    }
+  });
+}
+</script>
+</body>
+</html>
